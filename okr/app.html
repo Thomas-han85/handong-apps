@@ -487,6 +487,8 @@ tr.dragging{opacity:.35}
 .pb-n{background:#1565C0;color:#fff;border-radius:9px;font-size:11px;padding:1px 8px}
 .pb-chip{font-size:10px;border-radius:8px;padding:1px 7px;font-weight:600}
 .pb-chip.red{background:#FEE2E2;color:#B91C1C}.pb-chip.amber{background:#FEF3C7;color:#B45309}.pb-chip.blue{background:#DBEAFE;color:#1D4ED8}
+.pb-q{font-size:12px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;width:220px;max-width:40vw;cursor:text}
+.pb-q:focus{outline:2px solid #1565C055;border-color:#1565C0}
 .pb-sp{flex:1}.pb-opt{font-size:11px;color:var(--text2);cursor:pointer}
 .pb-empty{font-size:12px;color:var(--text2);padding:14px 4px}
 .pb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:8px}
@@ -681,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.11.11-1";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.08-1";</script>
 </head>
 <body>
 
@@ -3723,6 +3725,21 @@ function pbRowPick(el, id){
   document.querySelectorAll('.pb-row.pick').forEach(function(r){ r.classList.remove('pick'); });
   if(_pbRowPick !== null && el) el.classList.add('pick');
 }
+/* 프로젝트 보드 검색 (12-08, ThuyMi 💬 12-02) */
+var _pbQ = '', _pbQT = null;
+function pbQNorm(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+function pbQTerms(){ return pbQNorm(_pbQ).split(/\s+/).filter(Boolean); }
+function pbQHit(x, card){
+  var q = pbQTerms(); if(!q.length) return true;
+  var t = pbQNorm([x.label, TL(x.label), x.pic, x.reviewer, x.period, card ? pbPath(x, true) : ''].join(' '));
+  return q.every(function(w){ return t.indexOf(w) >= 0; });
+}
+function pbQIn(el, ev){
+  if(ev && ev.isComposing) return;
+  var v = el.value;
+  clearTimeout(_pbQT);
+  _pbQT = setTimeout(function(){ if(_pbQ === v) return; _pbQ = v; if(v && _pbShut) _pbShut = false; renderMatrix(); }, 200);
+}
 function pbCards(pic){
   var ids = {};
   DATA.forEach(function(d){
@@ -3776,9 +3793,11 @@ function projBoardHtml(pic){
   if(!pic) return '';
   pbFoldMerge();
   var all = pbCards(pic);
-  var vis = all.filter(function(c){ if(c.d.status === 'Dropped') return _pbShowDrop; return _pbShowDone || !c.doneCard; });
-  var cards = vis.filter(function(c){ return !_pbFold[c.d.id]; });
-  var folded = vis.filter(function(c){ return _pbFold[c.d.id]; });
+  var _q = pbQTerms();
+  if(_q.length) all = all.filter(function(c){ return pbQHit(c.d, true) || c.kids.some(function(x){ return pbQHit(x); }); });
+  var vis = all.filter(function(c){ if(c.d.status === 'Dropped') return _pbShowDrop; return _pbShowDone || !c.doneCard || _q.length; });
+  var cards = vis.filter(function(c){ return _q.length || !_pbFold[c.d.id]; });
+  var folded = _q.length ? [] : vis.filter(function(c){ return _pbFold[c.d.id]; });
   var nOver = all.filter(function(c){ return c.tone === 'red'; }).length;
   var nStale = all.filter(function(c){ return c.tone === 'amber'; }).length;
   var C = { red: ['#DC2626', '#FEF2F2'], amber: ['#D97706', '#FFFBEB'], blue: ['#1565C0', '#fff'], green: ['#16A34A', '#F0FDF4'], drop: ['#475569', '#E2E8F0'] };   // 중단 — 진한 회색 (10/28)
@@ -3789,6 +3808,9 @@ function projBoardHtml(pic){
     + (nOver ? '<span class="pb-chip red">' + L3('Overdue ', '기한 지남 ', 'Quá hạn ') + nOver + '</span>' : '')
     + (nStale ? '<span class="pb-chip amber">' + L3('Idle 2wk+ ', '2주+ 멈춤 ', 'Dừng 2 tuần+ ') + nStale + '</span>' : '')
     + '<button class="pb-tlclr pb-newbtn" onclick="event.stopPropagation();pbNewProject()">+ ' + L3('Project', '프로젝트', 'Dự án') + '</button>'
+    + '<input id="pbQ" class="pb-q" type="search" value="' + bfEsc(_pbQ) + '" placeholder="🔍 ' + bfEsc(L3('Search projects & to-dos', '프로젝트·할 일 검색', 'Tìm dự án & việc')) + '"'
+    + ' title="' + bfEsc(L3('Searches initiative names and to-dos (name, person, due). Accents and case are ignored.', '이니셔티브 이름과 할 일(이름·담당자·기한)에서 찾습니다. 성조·대소문자는 무시합니다.', 'Tìm trong tên sáng kiến và việc (tên, người phụ trách, hạn). Không phân biệt dấu và chữ hoa.')) + '"'
+    + ' onclick="event.stopPropagation()" onkeydown="event.stopPropagation();if(event.key===\'Escape\'){this.value=\'\';pbQIn(this,event)}" oninput="pbQIn(this,event)" oncompositionend="pbQIn(this,event)">'
     + pbSelBar()
     + '<span class="pb-sp"></span>'
     + '<label class="pb-opt" onclick="event.stopPropagation()"><input type="checkbox" ' + (_pbShowDone ? 'checked' : '') + ' onchange="_pbShowDone=this.checked;renderMatrix()"> '
@@ -3796,6 +3818,8 @@ function projBoardHtml(pic){
     + '<label class="pb-opt" onclick="event.stopPropagation()"><input type="checkbox" ' + (_pbShowDrop ? 'checked' : '') + ' onchange="_pbShowDrop=this.checked;renderMatrix()"> '
     + L3('Show dropped', '중단 포함', 'Gồm đã dừng') + '</label></div>';
   if(_pbShut) return '<div class="pb-wrap">' + head + '</div>';
+  if(_q.length && !cards.length) return '<div class="pb-wrap">' + head + '<div class="pb-empty">'
+    + bfEsc(L3('No initiative or to-do matches “' + _pbQ + '”.', '「' + _pbQ + '」 에 맞는 이니셔티브·할 일이 없습니다.', 'Không có sáng kiến/việc nào khớp “' + _pbQ + '”.')) + '</div>' + pbPicListHtml() + '</div>';
   if(!cards.length && !folded.length) return '<div class="pb-wrap">' + head + '<div class="pb-empty">'
     + L3('No initiatives assigned to you yet. Set yourself as the PIC of an initiative to see it here.',
          '담당 이니셔티브가 없습니다. 이니셔티브의 담당자를 나로 지정하면 여기에 모입니다.',
@@ -3820,12 +3844,14 @@ function projBoardHtml(pic){
         + '<span class="pb-cur-d">' + bfEsc(String(x0.period || '').split('~').pop()) + (x0.pic ? ' · ' + bfEsc(x0.pic) : '') + '</span></div>'
         + '<div class="pb-cur-t">' + TL(x0.label) + '</div></div>';
     }
-    var open = !!_pbOpen[d.id], list = '';
+    var _qCard = _q.length && pbQHit(d, true);
+    var open = !!_pbOpen[d.id] || (_q.length && c.kids.some(function(x){ return pbQHit(x); })), list = '';
     if(open){
       var _o = c.open.slice(); var _sq = function(x){ var m = String(x.label).match(/^\[[^\]]*?(\d+)\s*\/\s*\d+\]/); return m ? +m[1] : null; };
       _o.sort(function(a, b){ var sa = _sq(a), sb = _sq(b); if(sa !== null && sb !== null && sa !== sb) return sa - sb;
         var ea = pbEnd(a), eb = pbEnd(b); return ((ea ? ea.getTime() : 9e15) - (eb ? eb.getTime() : 9e15)) || (a.id - b.id); });
       var rows = _o.concat(c.kids.filter(function(x){ return x.status === 'Done' || x.status === 'Dropped'; }));
+      if(_q.length && !_qCard) rows = rows.filter(function(x){ return pbQHit(x); });
       list = '<div class="pb-list" onclick="event.stopPropagation()">'
         + rows.map(function(x){
             var od = dueStatus(x) === 'overdue';
@@ -4368,7 +4394,17 @@ function mtQvHtml(){
     + b('pic', L3('Only mine (in charge)', '내 담당만', 'Chỉ việc tôi phụ trách'))
     + b('rev', L3('Include ones I review', '검토 포함', 'Gồm cả việc tôi xem xét')) + '</div>';
 }
+var _pbQComp = false;
+document.addEventListener('compositionstart', function(e){ if(e.target && e.target.id === 'pbQ') _pbQComp = true; }, true);
+document.addEventListener('compositionend', function(e){ if(e.target && e.target.id === 'pbQ') _pbQComp = false; }, true);
 function renderMatrix(){
+  var _qa = document.activeElement, _qf = _qa && _qa.id === 'pbQ';
+  if(_qf && _pbQComp) return;
+  var _qp = _qf ? _qa.selectionStart : 0, _qv = _qf ? _qa.value : null;
+  _renderMatrix0();
+  if(_qf){ var _qe = document.getElementById('pbQ'); if(_qe){ if(_qv !== null) _qe.value = _qv; _qe.focus(); try{ _qe.setSelectionRange(_qp, _qp); }catch(e){} } }
+}
+function _renderMatrix0(){
   // Assignee 목록 갱신
   const pics = [...new Set(
     DATA.filter(d=>(d.lv==='TD'||d.lv==='IN'||d.lv==='TK')&&d.status!=='Dropped'&&(d.pic||d.reviewer))
