@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.16-1";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.16-2";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -8035,6 +8035,10 @@ function yrUi(){
 
 /* ── 공통 ── */
 function E27(s){ return bfEsc(s == null ? '' : String(s)); }
+/* 목표 글자: 「2개 현장·≥1건」 같은 개수는 여기서 옮기고, 문장은 번역 사전으로 */
+function tvn27(v){ return /^([<≤≥>~]?\s*[\d,.]+)\s*(개 현장|건|곳|회|개|명)(\s*이상|\s*이하)?$/.exec(String(v || '').trim()); }
+function tv27(v){ if(!v || currentLang === 'ko') return v; var m = tvn27(v); if(!m) return TL(v); var u = { '개 현장': L3('sites', '', 'công trường'), '회': L3('times', '', 'lần'), '명': L3('people', '', 'người') }[m[2]] || ''; return (/이상/.test(m[3] || '') ? '≥ ' : /이하/.test(m[3] || '') ? '≤ ' : '') + m[1] + (u ? ' ' + u : ''); }
+(function(){ var _c = trCollect; trCollect = function(){ var o = _c(); if(is27()) DATA.forEach(function(d){ var v = String(d.tv || '').trim(); if(/[가-힣]/.test(v) && !tvn27(v) && o.indexOf(v) < 0) o.push(v); }); return o; }; })();
 function X27(d){ return E27(TL(d.label)); }
 function cut27(s, n){ s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; }
 function nm27(p){ return String(p || '').split(/[,+&\/]/).map(function(x){ return x.trim(); }).filter(Boolean); }
@@ -8084,7 +8088,7 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
       if(d.lv === 'TK'){
         tr.classList.add('t27-' + (d.kty || 'Q')); if(b) b.textContent = L3('Team ', '팀 ', 'Nhóm · ') + kty27(d.kty);
         if(c){ c.insertAdjacentHTML('afterbegin', cmt27(d.cmt)); var ls = (V27 === 'co' && (d.links || []).length < 2) ? [] : (d.links || []); ls.forEach(function(x){ c.insertAdjacentHTML('beforeend', '<span class="c27" title="' + E27((co27(x) || {}).label) + '">' + E27(x) + '</span>'); }); }
-        if(!d.target && d.tv){ var g = tr.children[8] && tr.children[8].querySelector('span'); if(g){ g.textContent = cut27(d.tv, 14); g.title = d.tv; g.style.fontFamily = 'inherit'; } }
+        if(!d.target && d.tv){ var g = tr.children[8] && tr.children[8].querySelector('span'); if(g){ g.textContent = cut27(tv27(d.tv), 14); g.title = tv27(d.tv); g.style.fontFamily = 'inherit'; } }
       }
     });
   }
@@ -8117,7 +8121,7 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
         var up = !ln.length ? '<div class="up1">↳ ' + L3("Team's own KR", '팀이 따로 세운 KR', 'KR riêng của nhóm') + '</div>' : ln.length === 1 ? one(ln[0]) : '<details class="up2"><summary>↳ ' + ln.map(function(c){ return '<span title="' + (co27(c) ? X27(co27(c)) : '') + '">' + E27(c) + '</span>'; }).join('') + '<u>' + L3('show', '문장 보기', 'xem') + '</u></summary>' + ln.map(one).join('') + '</details>';
         var ks = rows.filter(function(x){ return x.pid === r.id && x.lv === 'IN'; }).map(function(x){ return '<div class="td">' + (x.status === 'Done' ? '☑' : '☐') + ' ' + X27(x) + ' <span>' + E27(x.pic) + '</span></div>'; }).join('');
         var me = fr ? (r.memo || '') : (MEMO27[BF.pkey + '|' + r.id] || ''), d = DATA.filter(function(x){ return x.id === r.id; })[0] || r;
-        h += '<tr><td>' + cmt27(r.cmt) + '<b>' + X27(r) + '</b>' + up + ks + '</td><td>' + (E27(r.pic) || no) + '</td><td>' + (E27(r.tv || (r.target && r.target !== '0' ? r.target : '')) || no) + '</td><td>'
+        h += '<tr><td>' + cmt27(r.cmt) + '<b>' + X27(r) + '</b>' + up + ks + '</td><td>' + (E27(r.pic) || no) + '</td><td>' + (E27(tv27(r.tv) || (r.target && r.target !== '0' ? r.target : '')) || no) + '</td><td>'
           + (fr ? E27(r.actual) : '<input value="' + E27(r.actual) + '" placeholder="—" onchange="act27(' + r.id + ',this.value)"' + dis + '>') + '</td><td>' + (String(r.actual) === '' ? '—' : bfBar(r.target, r.actual, r)) + '</td><td>'
           + (fr ? conf27(r.conf) : confCell(d).replace('cycleConf(', 'cf27(')) + '</td><td>' + (fr ? E27(me) : '<input value="' + E27(me) + '" oninput="MEMO27[BF.pkey+\'|' + r.id + '\']=this.value"' + dis + '>') + (pm[r.id] ? '<div class="pv">' + L3('Last time · ', '지난번 · ', 'Lần trước · ') + E27(pm[r.id]) + '</div>' : '') + '</td></tr>';
       });
@@ -8193,7 +8197,7 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
       e.innerHTML = '<div class="h"><b>' + QTR27 + ' ' + L3('team card', '팀 카드', 'thẻ nhóm') + '</b>' + ts.map(function(x){ return '<button class="' + (x === MYT27 ? 'on' : '') + '" onclick="myt27(this.textContent)">' + E27(x) + '</button>'; }).join('') + '</div>' + (ob && ob.label ? '<div class="o">' + X27(ob) + '</div>' : '')
         + (tks27(MYT27).map(function(k){
           var n = kids27(k.id).filter(function(d){ return me(d.pic) && d.status !== 'Done'; }).length, on = inPb27(k, p);
-          return '<div class="r ' + (k.kty || 'Q') + (me(k.pic) ? ' me' : '') + '" title="' + L3('Click to open it as a project below', '누르면 아래 프로젝트 카드로 갑니다', 'Bấm để mở thành dự án bên dưới') + '" onclick="proj27(' + k.id + ')">' + cmt27(k.cmt) + '<span class="x">' + (k.kty === 'Y' ? '[' + L3('Annual', '연간', 'Năm') + '] ' : '') + X27(k) + '</span>' + (n ? '<span class="n">' + L3('My initiatives ', '내 이니셔티브 ', 'Sáng kiến của tôi ') + n + '</span>' : '') + '<b class="v">' + E27(k.tv) + '</b>'
+          return '<div class="r ' + (k.kty || 'Q') + (me(k.pic) ? ' me' : '') + '" title="' + L3('Click to open it as a project below', '누르면 아래 프로젝트 카드로 갑니다', 'Bấm để mở thành dự án bên dưới') + '" onclick="proj27(' + k.id + ')">' + cmt27(k.cmt) + '<span class="x">' + (k.kty === 'Y' ? '[' + L3('Annual', '연간', 'Năm') + '] ' : '') + X27(k) + '</span>' + (n ? '<span class="n">' + L3('My initiatives ', '내 이니셔티브 ', 'Sáng kiến của tôi ') + n + '</span>' : '') + '<b class="v">' + E27(tv27(k.tv)) + '</b>'
             + (on ? '<button class="on">' + L3('In projects', '프로젝트에 있음', 'Đã có') + '</button>' + (own && mypb27().indexOf(k.id) >= 0 ? '<button title="' + L3('Remove the card (initiatives stay)', '카드만 내립니다 (이니셔티브는 남습니다)', 'Bỏ thẻ (giữ sáng kiến)') + '" onclick="event.stopPropagation();unproj27(' + k.id + ')">✕</button>' : '') : '<button>' + L3('To projects ↓', '프로젝트로 ↓', 'Vào dự án ↓') + '</button>') + '</div>';
         }).join('') || '<div class="r"><span class="x">' + L3('This team has no KR yet.', '이 팀은 아직 KR 을 적지 않았습니다.', 'Nhóm chưa có KR.') + '</span></div>');
       el.insertBefore(e, el.firstChild);
@@ -8315,11 +8319,11 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cl5(); 
 function fb5(x){ return '<button class="go" data-t="' + E27(x) + '" onclick="gb5(this.dataset.t)">' + L3('Team feedback', '이 팀 피드백 화면', 'Phản hồi nhóm') + '</button>'; }
 function dk5(id){
   var k = DATA.filter(function(d){ return d.id === id; })[0]; if(!k) return; var td = kids27(id), ot = []; (k.links || []).forEach(function(c){ lk5(c).forEach(function(x){ if(x.id !== id && ot.indexOf(x) < 0) ot.push(x); }); });
-  dw5('<div class="mu">' + E27(k.team) + ' · ' + kty27(k.kty) + '</div><h4>' + dot5(k) + ' ' + X27(k) + '</h4><div style="margin-bottom:10px">' + cmt27(k.cmt) + '</div><div class="b"><u>' + L3('Target / now / confidence', '목표 / 현재 / 자신감', 'Chỉ tiêu / hiện tại / tự tin') + '</u>' + (E27(k.tv) || '—') + ' / ' + (E27(k.actual) || '—') + ' / ' + conf27(k.conf) + '</div><div class="b"><u>' + L3('Company KR', '전사 KR', 'KR công ty') + '</u>' + ((k.links || []).map(function(c){ return '<div><b>' + E27(c) + '</b> ' + (co27(c) ? X27(co27(c)) : '') + '</div>'; }).join('') || OW5()) + '</div><div class="b"><u>' + t('thPic') + '</u>' + (E27(k.pic) || '—') + '</div><div class="b"><u>' + L3('Initiatives ', '이니셔티브 ', 'Sáng kiến ') + td.length + '</u>' + (td.map(function(x){ return '<div>' + (x.status === 'Done' ? '☑' : '☐') + ' ' + X27(x) + ' <span class="mu">' + E27(x.pic) + '</span></div>'; }).join('') || '—') + '</div><div class="b"><u>' + L3('Other teams on the same company KR', '같은 전사 KR 을 받은 다른 팀', 'Nhóm khác cùng KR công ty') + '</u>' + (ot.map(function(x){ return '<div class="kk" onclick="dk5(' + x.id + ')">' + dot5(x) + ' <b>' + E27(x.team) + '</b> ' + cut27(X27(x), 60) + '</div>'; }).join('') || '—') + '</div>' + fb5(k.team));
+  dw5('<div class="mu">' + E27(k.team) + ' · ' + kty27(k.kty) + '</div><h4>' + dot5(k) + ' ' + X27(k) + '</h4><div style="margin-bottom:10px">' + cmt27(k.cmt) + '</div><div class="b"><u>' + L3('Target / now / confidence', '목표 / 현재 / 자신감', 'Chỉ tiêu / hiện tại / tự tin') + '</u>' + (E27(tv27(k.tv)) || '—') + ' / ' + (E27(k.actual) || '—') + ' / ' + conf27(k.conf) + '</div><div class="b"><u>' + L3('Company KR', '전사 KR', 'KR công ty') + '</u>' + ((k.links || []).map(function(c){ return '<div><b>' + E27(c) + '</b> ' + (co27(c) ? X27(co27(c)) : '') + '</div>'; }).join('') || OW5()) + '</div><div class="b"><u>' + t('thPic') + '</u>' + (E27(k.pic) || '—') + '</div><div class="b"><u>' + L3('Initiatives ', '이니셔티브 ', 'Sáng kiến ') + td.length + '</u>' + (td.map(function(x){ return '<div>' + (x.status === 'Done' ? '☑' : '☐') + ' ' + X27(x) + ' <span class="mu">' + E27(x.pic) + '</span></div>'; }).join('') || '—') + '</div><div class="b"><u>' + L3('Other teams on the same company KR', '같은 전사 KR 을 받은 다른 팀', 'Nhóm khác cùng KR công ty') + '</u>' + (ot.map(function(x){ return '<div class="kk" onclick="dk5(' + x.id + ')">' + dot5(x) + ' <b>' + E27(x.team) + '</b> ' + cut27(X27(x), 60) + '</div>'; }).join('') || '—') + '</div>' + fb5(k.team));
 }
 function dtm5(x){
   var o = DATA.filter(function(d){ return d.lv === 'TO' && d.team === x; })[0];
-  dw5('<h4>' + E27(x) + '</h4><div style="margin-bottom:10px">' + (o ? X27(o) : '') + '</div>' + ['Y', 'Q'].map(function(y){ var a = tks27(x).filter(function(k){ return (k.kty || 'Q') === y; }); return a.length ? '<div class="b"><u>' + kty27(y) + '</u>' + a.map(function(k){ return '<div class="kk" onclick="dk5(' + k.id + ')">' + dot5(k) + ' ' + cmt27(k.cmt) + X27(k) + '<div class="mu">👤 ' + (E27(k.pic) || '—') + ' · ' + (E27(k.tv) || '—') + '</div></div>'; }).join('') + '</div>' : ''; }).join('') + fb5(x));
+  dw5('<h4>' + E27(x) + '</h4><div style="margin-bottom:10px">' + (o ? X27(o) : '') + '</div>' + ['Y', 'Q'].map(function(y){ var a = tks27(x).filter(function(k){ return (k.kty || 'Q') === y; }); return a.length ? '<div class="b"><u>' + kty27(y) + '</u>' + a.map(function(k){ return '<div class="kk" onclick="dk5(' + k.id + ')">' + dot5(k) + ' ' + cmt27(k.cmt) + X27(k) + '<div class="mu">👤 ' + (E27(k.pic) || '—') + ' · ' + (E27(tv27(k.tv)) || '—') + '</div></div>'; }).join('') + '</div>' : ''; }).join('') + fb5(x));
 }
 async function gb5(x){ cl5(); goTab('boost'); await bfEnsure(); bfFillTeams(); go27(x); }
 
@@ -8418,6 +8422,7 @@ window.tcFlush = async function(){ var v = document.getElementById('team27View')
   var _sl = setLang;
   setLang = function(){ var r = _sl.apply(this, arguments); try{ yrUi(); if(last === 'all5') r5(); if(last === 'dash27') rd27(); if(last === 'team27') rt27(); }catch(e){} return r; };
   var _rp = nasRepaint;
+  var _ta = trApply; trApply = function(){ _ta.apply(this, arguments); try{ if(last === 'all5') r5(); }catch(e){} };   // 번역이 도착하면 한눈에 보기도 다시
   nasRepaint = function(){ _rp.apply(this, arguments); if(last === 'all5') r5(); if(last === 'team27'){ var f = document.getElementById('team27View').firstChild; if(f && f.contentWindow.tcRefresh) f.contentWindow.tcRefresh(); } };
   window.addEventListener('resize', function(){ if(last === 'all5' && W5 === 1) wire5(); if(last === 'dash27') rd27(); if(last === 'team27') rt27(); });
   /* 관리자 화면 — 팀 신청 · 계기판 등급 · 2027 공개 범위 */
