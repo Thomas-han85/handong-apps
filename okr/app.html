@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-2";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-3";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -8308,7 +8308,7 @@ function v52(){
 }
 function v53(){
   var lg = '<div class="lg5">' + kb27({ kty: 'Y' }) + kb27({ kty: 'Q' }) + '<span class="b27 C">' + L3('Commit', '확약', 'Cam kết') + '</span><em>' + L3('must be met', '반드시 지킬 목표', 'phải đạt') + '</em><span class="b27 S">' + L3('Stretch', '도전', 'Thách thức') + '</span><em>' + L3('aimed high', '높게 잡은 목표', 'đặt cao') + '</em><em>' + L3('· the dot in a cell is confidence', '· 칸 안의 점은 자신감', '· chấm trong ô là mức tự tin') + '</em></div>';
-  var ts = teams27().filter(function(x){ return al5(x).length; });
+  var ON5 = ['HR'], ts = TCB.teams().filter(function(x){ return al5(x).length || ON5.indexOf(x) >= 0; });   // ON5: 아직 KR 이 없어도 늘 보이는 팀
   function cells(f){ return ts.map(function(x){ var a = al5(x).filter(f); return '<td>' + (a.length ? '<div class="cl5">' + a.map(function(k){ return '<i class="' + (k.cmt === 'C' ? 'C' : 'S') + '" title="' + ky27(k) + ' · "' + E27(x) + ' · ' + X27(k) + '" onclick="dk5(' + k.id + ')">' + (sg5(k) === 'n' ? '' : '<u class="' + sg5(k) + '"></u>') + '<b>' + (k.cmt === 'C' ? L3('Commit', '확약', 'Cam kết') : L3('Stretch', '도전', 'Thách thức')) + '</b><small>' + ky27(k) + '</small></i>'; }).join('') + '</div>' : '') + '</td>'; }).join(''); }
   return lg + '<div class="x5"><table><tr><th>' + L3('Company KR', '전사 KR', 'KR công ty') + '</th>' + ts.map(function(x){ return '<th onclick="dtm5(this.textContent)">' + E27(x) + '</th>'; }).join('') + '</tr>' + os5().map(function(o, i){
     return '<tr class="oo" style="' + oc5(i) + '"><td colspan="' + (ts.length + 1) + '">' + X27(o) + '</td></tr>' + crs5(o).map(function(k){ var n = lk5(k.kr).length; return '<tr class="' + (k.kty === 'Y' ? 'y' : 'q') + '"><td>' + kb27(k) + '<b>' + E27(k.kr) + '</b> ' + cmt27(k.cmt) + X27(k) + (n ? '' : ' <b class="no">· ' + NT5() + '</b>') + '</td>' + cells(function(x){ return (x.links || []).indexOf(k.kr) >= 0; }) + '</tr>'; }).join('');
