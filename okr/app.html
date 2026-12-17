@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-11";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-12";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -8077,11 +8077,18 @@ function linked27(c){ return teams27().filter(function(x){ return tol27(x).conca
 
 /* ── OKR List ── */
 var V27 = 'co';
+/* 같은 부모 안에서 연간 KR 먼저, 분기 KR 뒤로. 나머지 순서는 그대로 두고 아래 줄도 함께 옮긴다 */
+function yqs27(x){ return x.map(function(d, i){ return [d, i]; }).sort(function(p, q){ function r(d){ return (d.lv === 'KR' || d.lv === 'TK') && d.kty === 'Q' ? 10 + qn27(d) : 0; } return r(p[0]) - r(q[0]) || p[1] - q[1]; }).map(function(p){ return p[0]; }); }
+function yq27(rows){
+  var i = 0;
+  function take(dep){ var out = []; while(i < rows.length && (rows[i].depth || 0) >= dep){ var n = { r: rows[i], c: [] }, d = rows[i].depth || 0; i++; n.c = take(d + 1); out.push(n); } var by = yqs27(out.map(function(n){ return n.r; })), m = new Map(out.map(function(n){ return [n.r, n]; })); return by.map(function(r){ return m.get(r); }); }
+  var res = []; (function put(ns){ ns.forEach(function(n){ res.push(n.r); put(n.c); }); })(take(0)); return res;
+}
 function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg button'), function(b){ b.classList.toggle('on', b.dataset.v === v); }); renderTable(); }
 (function(){
   var _g = getRows;
   getRows = function(){
-    if(!is27() || V27 === 'co') return _g();
+    if(!is27()) return _g(); if(V27 === 'co') return yq27(_g());
     var q = (document.getElementById('searchInput') || { value: '' }).value.toLowerCase(), f = (document.getElementById('filterTeamList') || { value: '' }).value, out = [];
     teams27().forEach(function(tm){
       if(f && f !== tm) return;
@@ -8287,7 +8294,7 @@ function dot5(k){ return '<span class="d5 ' + sg5(k) + '"></span>'; }
 function br5(ks){ var c = { g: 0, y: 0, r: 0, n: 0 }; ks.forEach(function(k){ c[sg5(k)]++; }); return '<div class="bar5">' + ['g', 'y', 'r', 'n'].map(function(x){ return c[x] ? '<i class="' + x + '" style="flex:' + c[x] + '"></i>' : ''; }).join('') + '</div>'; }
 function os5(){ return DATA.filter(function(d){ return d.lv === 'O'; }); }
 function oc5(i){ return '--oc:' + OC5[Math.min(i, 4)]; }
-function crs5(o){ return DATA.filter(function(d){ return d.lv === 'KR' && d.pid === o.id && (!F5 || d.kty === F5); }); }
+function crs5(o){ return yqs27(DATA.filter(function(d){ return d.lv === 'KR' && d.pid === o.id && (!F5 || d.kty === F5); })); }
 function lk5(c){ var a = []; teams27().forEach(function(x){ al5(x).forEach(function(k){ if((k.links || []).indexOf(c) >= 0) a.push(k); }); if(!F5) tol27(x).forEach(function(k){ if(k.links.indexOf(c) >= 0) a.push(k); }); }); return a; }
 function free5(){ var a = []; teams27().forEach(function(x){ al5(x).forEach(function(k){ if(!(k.links || []).length) a.push(k); }); }); return a; }
 function NT5(){ return L3('No team yet', '받은 팀 없음', 'Chưa có nhóm'); }
