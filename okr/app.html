@@ -683,14 +683,14 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-8";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-9";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
 .v27seg button{border:0;background:#fff;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;color:var(--text2);white-space:nowrap}
 .v27seg button.on{background:#0D2137;color:#F5A623;font-weight:700}
 #tableBody tr.row-TK.t27-Y td{background:#DADFE6!important}#tableBody tr.row-TK.t27-Q td{background:#fff!important}
-#tableBody tr.row-TO td{background:#DCE6F5!important;font-weight:700;color:#0D2137!important}
+#tableBody tr.row-TO td{background:#0D2137!important;font-weight:700;color:#fff!important}#tableBody tr.row-TO td>*:not(.status-badge):not(button){color:#fff}
 #tableBody tr.row-KR td.tm27{max-width:none!important;white-space:normal!important}
 #tableBody .tm27 i{color:#1A2433!important;font-style:normal;display:inline-block;font-size:10.5px;font-weight:600;background:#fff;border:1px solid #C3CCDA;border-radius:9px;padding:0 6px;margin:1px 2px 1px 0}
 .tm27 em{font-style:normal;color:#B91C1C!important;font-size:11px}
@@ -709,10 +709,10 @@ tr.dragging{opacity:.35}
 .f27 input{font:inherit;font-size:12.5px;border:1px solid var(--border);border-radius:5px;padding:4px 7px;width:100%;background:#fff}
 .f27 .pv{font-size:11px;color:var(--text3);margin-top:2px}
 .b27{display:inline-block;font-size:10.5px;font-weight:700;border-radius:8px;padding:0 7px;margin-right:6px}.b27.C{background:#0D2137;color:#fff}.b27.S{background:#E8590C;color:#fff}.kb{display:inline-block;min-width:44px;text-align:center;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:8px;color:#fff}.kb.Y{background:#4A5565}.kb.Q{background:#fff;color:#1565C0;box-shadow:inset 0 0 0 1px #1565C0}
-.my27{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.my27{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:auto;max-height:58vh;position:sticky;top:calc(var(--th-top,97px) + 4px);z-index:60;box-shadow:0 4px 14px rgba(13,33,55,.16)}.my27 .h{position:sticky;top:0;z-index:2}#matrixContent [data-pbc]{scroll-margin-top:62vh}
 .my27 .h{background:#0D2137;color:#fff;padding:7px 14px;display:flex;gap:8px;align-items:center;font-size:13px}
 .my27 .h button{font:inherit;font-size:12px;border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:6px;padding:2px 10px;cursor:pointer}.my27 .h button.on{background:#F5A623;color:#0D2137;font-weight:700}
-.my27 .o{padding:8px 14px;font-weight:700;font-size:13px}.my27 .r{display:flex;gap:6px;padding:5px 14px;border-top:1px solid var(--border-light);font-size:12.5px;align-items:center}
+.my27 .o{padding:7px 14px;font-weight:700;font-size:13px;background:#0D2137;color:#fff;border-top:1px solid #3A5878;display:flex;gap:8px;align-items:center;cursor:pointer}.my27 .o .ot{flex:1}.my27 .cr{cursor:pointer;width:12px;color:#fff}.my27 .cn{font-size:11.5px;font-weight:600;color:#C9D8E8;white-space:nowrap}.my27 .r{display:flex;gap:6px;padding:5px 14px;border-top:1px solid var(--border-light);font-size:12.5px;align-items:center}
 .my27 .r.Y{background:#EEF1F5}.my27 .r.me{box-shadow:inset 4px 0 0 #2E7D32}.my27 .r .x{flex:1}
 .my27 .r button{font:inherit;font-size:11px;font-weight:700;color:#1565C0;border:1px solid #1565C055;border-radius:5px;background:#fff;cursor:pointer;padding:0 7px}.my27 .r button.on{background:#1565C0;color:#fff}
 .f27 td:first-child{max-width:0;width:38%}.up1{font-size:11.5px;color:#5B6778;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -784,7 +784,7 @@ body:not(.yr27) .my27,body:not(.yr27) .v27seg{display:none}
 .au27{display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid #EEF2F6;font-size:12px}.au27.req{background:#FFF6E5}.au27 input{width:100%;font-size:12px;padding:4px 6px;border:1px solid #E2E8F0;border-radius:6px;margin-top:3px}.au27 select,.au27 button{font-size:12px;padding:4px 6px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer}.au27 em{font-style:normal;color:#94570B}.au27 small{color:#94A3B8}
 body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;padding-right:2px;overflow:visible}
 
-.do5{font-weight:700;color:#0D2137;margin-bottom:6px;padding-bottom:5px;border-bottom:2px solid #F5A623}.do5 b,.my27 .o b{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 6px;font-size:10.5px}.my27 .o small{font-weight:600;color:#1B3F8F}
+.do5{font-weight:700;color:#0D2137;margin-bottom:6px;padding-bottom:5px;border-bottom:2px solid #F5A623}.do5 b,.my27 .o b{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 6px;font-size:10.5px}.my27 .o small{font-weight:600;color:#FFD48A}
 
 /* 연간=진한 회색, 분기=흰색 — 모든 화면 같게 */
 .yk{background:#C8CED8!important}.qk{background:#fff!important}.my27 .r.Y{background:#C8CED8!important}.my27 .r.Q{background:#fff!important}.f27 tr.yk td{background:#C8CED8}
@@ -8173,13 +8173,17 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
 var MYT27 = '';
 function mypb27(){ var p = AUTH.user && AUTH.user.prefs; return (p && Array.isArray(p.pb27)) ? p.pb27 : []; }
 function mypbSave(a){ if(!AUTH.user.prefs || Array.isArray(AUTH.user.prefs)) AUTH.user.prefs = {}; AUTH.user.prefs.pb27 = a; okrApi('set_pref', { key: 'pb27', value: a }).catch(function(){}); }
+/* My Tasks 팀 카드 접기 — 이 브라우저에 기억 */
+var SH27 = {}; try{ SH27 = JSON.parse(localStorage.getItem('my27_shut') || '{}') || {}; }catch(e){}
+function fold27(k){ SH27[k] = SH27[k] ? 0 : 1; try{ localStorage.setItem('my27_shut', JSON.stringify(SH27)); }catch(e){} renderMatrix(); }
+function foldAll27(on){ grp27(MYT27).forEach(function(g){ if(g.o) SH27['O' + g.o.id] = on ? 1 : 0; }); SH27.all = 1; fold27('all'); }
 function whoPic(){ return (document.getElementById('matrixPic') || {}).value || ''; }
 function inPb27(d, pic){ return (pic === myPicName() && mypb27().indexOf(d.id) >= 0) || kids27(d.id).some(function(x){ return !pbOn(x) && x.status !== 'Done' && pbHas(x.pic, pic); }); }
 function proj27(id){
   var d = DATA.filter(function(x){ return x.id === id; })[0]; if(!d) return;
   if(whoPic() === myPicName() && mypb27().indexOf(id) < 0) mypbSave(mypb27().concat([id]));
   _pbShut = false; _pbQ = ''; delete _pbFold[id]; _pbOpen[id] = true; renderMatrix();
-  var i = document.getElementById('pbIn' + id); if(i){ i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); }
+  var i = document.getElementById('pbIn' + id); if(i){ i.style.scrollMarginBottom = '140px'; i.scrollIntoView({ block: 'end', behavior: 'smooth' }); i.focus({ preventScroll: true }); }
 }
 function unproj27(id){ mypbSave(mypb27().filter(function(x){ return x !== id; })); renderMatrix(); }
 function myt27(x){ MYT27 = x; renderMatrix(); }
@@ -8217,8 +8221,8 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     if(ts.length){
       if(ts.indexOf(MYT27) < 0) MYT27 = ts[0];
       var own = p === myPicName(), e = document.createElement('div'); e.className = 'my27';
-      e.innerHTML = '<div class="h"><b>' + QTR27 + ' ' + L3('team card', '팀 카드', 'thẻ nhóm') + '</b>' + ts.map(function(x){ return '<button class="' + (x === MYT27 ? 'on' : '') + '" onclick="myt27(this.textContent)">' + E27(x) + '</button>'; }).join('') + '</div>'
-        + (grp27(MYT27).map(function(g, gi){ return (g.o && g.o.label && (g.k.length || g.o.team === MYT27) ? '<div class="o"><b>O' + (gi + 1) + '</b> ' + X27(g.o) + ((g.o.co || []).length ? ' <small>' + E27([g.o.team].concat(g.o.co).join(' + ')) + '</small>' : '') + '</div>' : '') + g.k.map(function(k){
+      var G27 = grp27(MYT27); e.innerHTML = '<div class="h"><span class="cr" onclick="fold27(\'all\')">' + (SH27.all ? '▸' : '▾') + '</span><b onclick="fold27(\'all\')" style="cursor:pointer">' + QTR27 + ' ' + L3('team card', '팀 카드', 'thẻ nhóm') + '</b>' + ts.map(function(x){ return '<button class="' + (x === MYT27 ? 'on' : '') + '" onclick="myt27(this.textContent)">' + E27(x) + '</button>'; }).join('') + '<span style="flex:1"></span>' + (SH27.all ? '<span class="cn">O ' + G27.filter(function(g){ return g.o; }).length + ' · KR ' + tks27(MYT27).length + '</span>' : '<button onclick="foldAll27(1)">' + L3('Collapse all', '모두 접기', 'Thu gọn') + '</button><button onclick="foldAll27(0)">' + L3('Expand all', '모두 펼치기', 'Mở hết') + '</button>') + '</div>'
+        + (SH27.all ? '' : G27.map(function(g, gi){ return (g.o && g.o.label && (g.k.length || g.o.team === MYT27) ? '<div class="o" onclick="fold27(\'O' + g.o.id + '\')"><span class="cr">' + (SH27['O' + g.o.id] ? '▸' : '▾') + '</span><b>O' + (gi + 1) + '</b> <span class="ot">' + X27(g.o) + '</span>' + ((g.o.co || []).length ? ' <small>' + E27([g.o.team].concat(g.o.co).join(' + ')) + '</small>' : '') + '<span class="cn">KR ' + g.k.length + '</span></div>' : '') + (g.o && SH27['O' + g.o.id] ? [] : g.k).map(function(k){
           var n = kids27(k.id).filter(function(d){ return me(d.pic) && d.status !== 'Done'; }).length, on = inPb27(k, p);
           return '<div class="r ' + (k.kty || 'Q') + (me(k.pic) ? ' me' : '') + '" title="' + L3('Click to open it as a project below', '누르면 아래 프로젝트 카드로 갑니다', 'Bấm để mở thành dự án bên dưới') + '" onclick="proj27(' + k.id + ')">' + cmt27(k.cmt) + '<span class="x">' + (k.kty === 'Y' ? '[' + L3('Annual', '연간', 'Năm') + '] ' : '') + X27(k) + '</span>' + (n ? '<span class="n">' + L3('My initiatives ', '내 이니셔티브 ', 'Sáng kiến của tôi ') + n + '</span>' : '') + '<b class="v">' + E27(tv27(k.tv)) + '</b>'
             + (on ? '<button class="on">' + L3('In projects', '프로젝트에 있음', 'Đã có') + '</button>' + (own && mypb27().indexOf(k.id) >= 0 ? '<button title="' + L3('Remove the card (initiatives stay)', '카드만 내립니다 (이니셔티브는 남습니다)', 'Bỏ thẻ (giữ sáng kiến)') + '" onclick="event.stopPropagation();unproj27(' + k.id + ')">✕</button>' : '') : '<button>' + L3('To projects ↓', '프로젝트로 ↓', 'Vào dự án ↓') + '</button>') + '</div>';
