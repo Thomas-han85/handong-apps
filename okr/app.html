@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-14";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-16";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -792,6 +792,7 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
 .b27.O{background:#F5A623;color:#0D2137}#tableBody tr .b27.O{color:#0D2137!important}.cl5 i.O{background:#F5A623;color:#0D2137}
 #dash27.dk{background:#101A26}#dash27.dk .a5b{margin:0;padding-bottom:10px!important}#dash27.dk .a5b button{background:#182534;color:#E6EDF4;border-color:#3A5069}#dash27.dk .a5b button.on{background:#F5A623;color:#0D2137;border-color:#F5A623}.a5b button.dt{padding:6px 11px;margin-left:6px}
 #tableBody .fl{cursor:pointer}#tableBody .fl:hover{outline:2px solid #F5A623;outline-offset:1px}
+.og27>.pb-sh{background:#0D2137;color:#fff;border-radius:7px;padding:6px 10px;border-left:0}.og27>.pb-sh b{color:#fff}.og27>.pb-sh .ob{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 6px;font-size:11px}.og27.no>.pb-sh{background:#E6EAF0;color:#33424F}.og27.no>.pb-sh b{color:#33424F}
 </style>
 </head>
 <body>
@@ -3862,7 +3863,7 @@ function pbCards(pic){
   DATA.forEach(function(d){
     if((d.lv === 'IN' || d.lv === 'TK') && pbOn(d) && (pbHas(d.pic, pic) || pbHas(d.reviewer, pic))) ids[d.id] = 1;
     // 내가 담당·검토자인 할 일이 든 과제 — 끝난 할 일도 친다(같은 프로젝트 사람끼리 같은 카드를 본다, 10/27)
-    if(d.lv === 'TD' && d.status !== 'Dropped' && (pbHas(d.pic, pic) || pbHas(d.reviewer, pic))){
+    if((d.lv === 'TD' || (is27() && d.lv === 'IN' && !pbOn(d))) && d.status !== 'Dropped' && (pbHas(d.pic, pic) || pbHas(d.reviewer, pic))){
       var p = DATA.find(function(x){ return x.id === d.pid; });
       if(p && (p.lv === 'IN' || p.lv === 'TK') && pbOn(p)) ids[p.id] = 1;
     }
@@ -3874,7 +3875,7 @@ function pbCards(pic){
   });
   return Object.keys(ids).map(function(k){
     var d = DATA.find(function(x){ return String(x.id) === k; });
-    var kids = DATA.filter(function(x){ return x.pid === d.id && (x.lv === 'TD' || (is27() && d.lv === 'TK' && x.lv === 'IN' && !pbOn(x))) && (x.status !== 'Dropped' || d.status === 'Dropped'); });   // 중단은 세지 않는다 — 단 중단 카드면 보여 준다 (10/28)
+    var kids = DATA.filter(function(x){ return x.pid === d.id && (x.lv === 'TD' || (is27() && x.lv === 'IN' && !pbOn(x))) && (x.status !== 'Dropped' || d.status === 'Dropped'); });   // 중단은 세지 않는다 — 단 중단 카드면 보여 준다 (10/28)
     var open = kids.filter(function(x){ return x.status !== 'Done' && x.status !== 'Dropped'; });
     var over = open.filter(function(x){ return dueStatus(x) === 'overdue'; });
     var wk = open.filter(function(x){ var g = pbDays(pbEnd(x)); return g !== null && g >= 0 && g <= 7; });
@@ -8061,7 +8062,8 @@ function ok27(x, q){ var o = DATA.filter(function(d){ return d.lv === 'TO' && d.
 function grp27(x){ var os = tos27(x), ks = tks27(x); return os.length ? os.map(function(o){ return { o: o, k: ks.filter(function(k){ return oid27(k, os) === String(o.id); }) }; }) : [{ o: null, k: ks }]; }
 function teams27(){ var have = {}; DATA.forEach(function(d){ if((d.lv === 'TK' || d.lv === 'TO') && d.team) have[d.team] = 1; }); return TORD27.filter(function(t){ return have[t]; }).concat(Object.keys(have).filter(function(t){ return TORD27.indexOf(t) < 0; }).sort()); }
 function co27(c){ return DATA.filter(function(d){ return d.lv === 'KR' && d.kr === c; })[0]; }
-function kids27(id){ return DATA.filter(function(d){ return d.pid === id && (d.lv === 'IN' || d.lv === 'TD') && d.status !== 'Dropped'; }); }
+function prj27(d){ return d.lv === 'IN' && pbOn(d); }
+function kids27(id){ var o = []; DATA.forEach(function(d){ if(d.pid !== id || (d.lv !== 'IN' && d.lv !== 'TD') || d.status === 'Dropped') return; if(prj27(d)) o = o.concat(kids27(d.id)); else o.push(d); }); return o; }
 function ppl27(k){ var a = nm27(k.pic); kids27(k.id).forEach(function(d){ a = a.concat(nm27(d.pic)); }); return a.filter(function(x, i){ return a.indexOf(x) === i; }); }
 function cmt27(c){ return '<span class="b27 ' + (c === 'C' ? 'C' : 'S') + '">' + (c === 'C' ? L3('Commit', '확약', 'Cam kết') : L3('Stretch', '도전', 'Thách thức')) + '</span>'; }
 function qn27(d){ var m = /Q(\d)/.exec((d && d.q) || ''); if(m) return +m[1]; m = /\/(\d\d)/.exec((d && d.period) || ''); return m ? Math.ceil(+m[1] / 3) : +QTR27.slice(-1); }
@@ -8125,6 +8127,7 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
         if(tm){ var L = linked27(d.kr); tm.classList.add('tm27'); tm.innerHTML = (L.length ? L.map(function(x){ return '<i>' + E27(x) + '</i>'; }).join('') : '<em>' + L3('No team yet', '받은 팀 없음', 'Chưa có nhóm') + '</em>') + (d.pic ? '<div>' + E27(d.pic) + '</div>' : ''); tm.nextElementSibling.remove(); tm.nextElementSibling.remove(); tm.colSpan = 3; }
       }
       if(d.lv === 'TO' && (d.co || []).length && tm) tm.innerHTML = '<b>' + E27([d.team].concat(d.co).join(' + ')) + '</b>';
+      if(prj27(d) && b) b.textContent = L3('Project', '프로젝트', 'Dự án');
       if(d.lv === 'TO' && b) b.textContent = L3('TEAM OBJ', '팀 목표', 'MỤC TIÊU NHÓM');
       if(d.lv === 'TK'){
         tr.classList.add('t27-' + (d.kty || 'Q')); if(b) b.textContent = L3('Team ', '팀 ', 'Nhóm · ') + kty27(d);
@@ -8134,6 +8137,10 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
       if(d.lv === 'KR' || d.lv === 'TK') flipOn(tr, d, b);
     });
   }
+  var _s27 = renderSummary; renderSummary = function(){
+    _s27.apply(this, arguments); if(!is27()) return; var I = DATA.filter(function(d){ return d.lv === 'IN'; }), P = I.filter(prj27).length, n = I.length - P, dn = I.filter(function(d){ return !prj27(d) && d.status === 'Done'; }).length, c = document.querySelectorAll('#summaryBar .sum-card')[3]; if(!c) return;
+    c.querySelector('.val').textContent = n; var z = c.querySelectorAll('.val + div > div'); if(z[0]) z[0].textContent = t('cardDone') + ' ' + dn; if(z[1]) z[1].textContent = (n ? Math.round(dn / n * 100) : 0) + '%'; var u = c.querySelector('.sub'); if(u) u.innerHTML += ' · <b style="color:#1565C0">' + L3('Projects ', '프로젝트 ', 'Dự án ') + P + '</b>';
+  };
   var _r = renderTable; renderTable = function(){ _r.apply(this, arguments); if(is27()) deco(); };
 })();
 
@@ -8192,12 +8199,32 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
 var MYT27 = '';
 function mypb27(){ var p = AUTH.user && AUTH.user.prefs; return (p && Array.isArray(p.pb27)) ? p.pb27 : []; }
 function mypbSave(a){ if(!AUTH.user.prefs || Array.isArray(AUTH.user.prefs)) AUTH.user.prefs = {}; AUTH.user.prefs.pb27 = a; okrApi('set_pref', { key: 'pb27', value: a }).catch(function(){}); }
+/* 2027 프로젝트 보드는 회사 KR 이 아니라 팀 오브젝티브마다 묶는다 (12/17 실장님) */
+(function(){
+  var _a = pbGroupsAuto;
+  function tkOf(d){ var n = 0; while(d && n++ < 6){ if(d.lv === 'TK') return d; d = DATA.filter(function(x){ return x.id === d.pid; })[0]; } return null; }
+  pbGroupsAuto = function(cards, cardH){
+    if(!is27()) return _a(cards, cardH);
+    window._pbFlat = false; var G = {}, ord = [];
+    cards.forEach(function(c){ var k = tkOf(c.d), o = k ? oid27(k) : '', key = k ? (o ? 'O:' + o : 'T27:' + k.team) : 'O:none'; if(!G[key]){ G[key] = { key: key, o: o, team: k ? k.team : '', cards: [] }; ord.push(key); } G[key].cards.push([c, k]); });
+    var tm = {}; ord.forEach(function(k){ if(G[k].team) tm[G[k].team] = 1; }); var multi = Object.keys(tm).length > 1, TT = teams27();
+    function rank(g){ if(!g.team) return 1e6; return TT.indexOf(g.team) * 100 + tos27(g.team).map(function(x){ return String(x.id); }).indexOf(g.o); }
+    return pbOrdSort(ord.map(function(k){ return G[k]; }).sort(function(x, y){ return rank(x) - rank(y); })).map(function(g){
+      var i = g.team ? tos27(g.team).map(function(x){ return String(x.id); }).indexOf(g.o) : -1, ob = DATA.filter(function(x){ return String(x.id) === g.o; })[0], ks = g.team ? tks27(g.team).map(function(x){ return x.id; }) : [];
+      var cs = g.cards.map(function(x, n){ return [x, n]; }).sort(function(x, y){ return (pbCOrd().length ? 0 : ks.indexOf((x[0][1] || {}).id) - ks.indexOf((y[0][1] || {}).id)) || x[1] - y[1]; }).map(function(x){ return x[0][0]; });
+      var shut = !!_pbGrpShut[g.key], red = cs.filter(function(c){ return c.tone === 'red'; }).length;
+      var nm = g.team ? (ob && ob.label ? X27(ob) : L3('Objective not written yet', '오브젝티브 아직 없음', 'Chưa có mục tiêu')) : L3('Not linked to a team KR', '아직 팀 KR에 안 붙인 프로젝트', 'Chưa gắn vào KR nhóm');
+      return '<div class="pb-sub og27' + (g.team ? '' : ' no') + '"><div class="pb-sh" data-pbk="' + g.key + '" data-pbl="s" onclick="pbGrp(\'' + g.key + '\')" ondragover="pbDO(event)" ondragleave="pbDL(event)" ondrop="pbDP(event,\'' + g.key + '\',\'s\')"><span draggable="true" ondragstart="pbDS(event,\'' + g.key + '\')" onclick="event.stopPropagation()" style="cursor:grab;padding:0 2px">⠿</span><span class="pb-car">' + (shut ? '▸' : '▾') + '</span>'
+        + (i >= 0 ? '<b class="ob">' + (multi ? E27(g.team) + ' ' : '') + 'O' + (i + 1) + '</b>' : '') + '<b>' + nm + '</b><span class="pb-gn">' + cs.length + '</span>' + (red ? '<span class="pb-chip red">⏰ ' + red + '</span>' : '') + '</div>' + (shut ? '' : '<div class="pb-grid">' + cs.map(cardH).join('') + '</div>') + '</div>';
+    }).join('');
+  };
+})();
 /* My Tasks 팀 카드 접기 — 이 브라우저에 기억 */
 var SH27 = {}; try{ SH27 = JSON.parse(localStorage.getItem('my27_shut') || '{}') || {}; }catch(e){}
 function fold27(k){ SH27[k] = SH27[k] ? 0 : 1; try{ localStorage.setItem('my27_shut', JSON.stringify(SH27)); }catch(e){} renderMatrix(); }
 function foldAll27(on){ if(!on) grp27(MYT27).forEach(function(g){ if(g.o) SH27['O' + g.o.id] = 0; }); SH27.all = on ? 0 : 1; fold27('all'); }      // 모두 접기 = 제목 줄만 남긴다
 function whoPic(){ return (document.getElementById('matrixPic') || {}).value || ''; }
-function inPb27(d, pic){ return (pic === myPicName() && mypb27().indexOf(d.id) >= 0) || kids27(d.id).some(function(x){ return !pbOn(x) && x.status !== 'Done' && pbHas(x.pic, pic); }); }
+function inPb27(d, pic){ return (pic === myPicName() && mypb27().indexOf(d.id) >= 0) || DATA.some(function(x){ return x.pid === d.id && x.lv === 'IN' && x.status !== 'Dropped' && !pbOn(x) && x.status !== 'Done' && pbHas(x.pic, pic); }); }
 function proj27(id){
   var d = DATA.filter(function(x){ return x.id === id; })[0]; if(!d) return;
   if(whoPic() === myPicName() && mypb27().indexOf(id) < 0) mypbSave(mypb27().concat([id]));
@@ -8219,10 +8246,10 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     DATA.forEach(function(d){ if(d.lv !== 'TK') return; bk.push([d, d.pb, d.reviewer]); var on = qOk27(d) && inPb27(d, pic); d.pb = on; if(on && !pbHas(d.pic, pic) && !pbHas(d.reviewer, pic)) d.reviewer = pic; });
     try{ return _c(pic); } finally { bk.forEach(function(b){ b[0].pb = b[1]; b[0].reviewer = b[2]; }); }
   };
-  /* 팀 KR 카드에 적는 줄은 이니셔티브(IN), 프로젝트(IN) 카드에 적는 줄은 할 일(TD) */
+  /* 팀 KR 카드에 적는 줄은 이니셔티브(IN), 프로젝트(IN) 카드에 적는 줄도 이니셔티브(IN, pb=false) */
   var _a = pbAdd;
   pbAdd = async function(pid){
-    var par = DATA.find(function(x){ return x.id === pid; }); if(!is27() || !par || par.lv !== 'TK') return _a(pid);
+    var par = DATA.find(function(x){ return x.id === pid; }); if(!is27() || !par || !(par.lv === 'TK' || prj27(par))) return _a(pid);
     var inp = document.getElementById('pbIn' + pid), lines = String((inp || {}).value || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean); if(!lines.length) return;
     var due = (document.getElementById('pbDue' + pid) || {}).value || '', who = String((document.getElementById('pbPic' + pid) || {}).value || '').trim() || myPicName(), ok = 0;
     for(var i = 0; i < lines.length; i++){
@@ -8250,8 +8277,9 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     }
     el.querySelectorAll('[data-pbc]').forEach(function(c){
       var d = DATA.filter(function(x){ return String(x.id) === c.dataset.pbc; })[0]; if(!d) return;
+      var lb = c.querySelector('.pb-lv'); if(lb) lb.textContent = L3('Project', '프로젝트', 'Dự án');
+      var i = c.querySelector('[id^="pbIn"]'); if(i) i.placeholder = L3('Add an initiative to this project', '이 프로젝트에 이니셔티브 추가', 'Thêm sáng kiến vào dự án này');
       if(d.lv === 'TK'){
-        var i = c.querySelector('[id^="pbIn"]'); if(i) i.placeholder = L3('Add an initiative to this project', '이 프로젝트에 이니셔티브 추가', 'Thêm sáng kiến vào dự án này');
         c.querySelectorAll('.pb-done,.pb-drop').forEach(function(b){ b.style.display = 'none'; });      // 팀 KR 을 보드에서 실수로 끝내지 않게
       } else if(!d.pid){
         var ks = tks27(bfTeamsOf(d.team)[0]), m = c.querySelector('.pb-meta'); if(m && ks.length) m.insertAdjacentHTML('beforeend', '<select class="att27" onclick="event.stopPropagation()" onchange="if(this.value)att27(' + d.id + ',this.value)"><option value="">' + L3('Link to a team KR…', '팀 KR에 붙이기…', 'Gắn vào KR nhóm…') + '</option>' + ks.map(function(k){ return '<option value="' + k.id + '">' + cut27(X27(k), 46) + '</option>'; }).join('') + '</select>');
@@ -8271,7 +8299,7 @@ async function carry27(id, b){
   var d = DATA.filter(function(x){ return x.id === id; })[0]; if(!d) return; if(b) b.disabled = true;
   try{
     var r = await okrApi('carry', { id: id }); d.next27 = r.id; if(r._uat) d._uat = r._uat; saveData(); renderMatrix();
-    toast(L3('Copied to 2027 with {n} open to-dos', '2027로 옮겼습니다 — 안 끝난 할 일 {n}건 포함', 'Đã chép sang 2027 cùng {n} việc chưa xong').replace('{n}', r.todos || 0), 'success');
+    toast(L3('Copied to 2027 as a project — initiatives: {n} open, {m} done', '2027 프로젝트로 넘겼습니다 — 이니셔티브: 남은 것 {n}건 · 끝난 것 {m}건', 'Đã chép sang 2027 thành dự án — sáng kiến: {n} đang làm, {m} đã xong').replace('{n}', r.todos || 0).replace('{m}', r.done || 0), 'success');
   }catch(e){ if(b) b.disabled = false; toast((e && e.data && e.data.error) || t('saveFailed'), 'error'); }
 }
 async function uncarry27(id){
@@ -8419,7 +8447,7 @@ var TCB = {
     if(!os.some(function(o){ return o.own; })) os.unshift({ id: 'n-' + x, t: '', co: [], links: [], own: true, by: x });
     return { objs: os, ok: ok27(x, q),
       krs: ks.map(function(k){ return { id: String(k.id), t: k.label, c: k.cmt || 'S', v: k.tv || '', p: k.pic || '', links: (k.links || []).slice(), y: k.kty || 'Q', oid: oid27(k, os) }; }),
-      inis: DATA.filter(function(d){ return d.lv === 'IN' && d.team === x && (ids.indexOf(d.pid) >= 0 || (!d.pid && d.tcq === q)) && d.status !== 'Dropped'; }).map(function(d){ var m = /(\d{4})\/(\d\d)\/(\d\d)$/.exec(d.period || ''); return { id: String(d.id), t: d.label, p: d.pic || '', kid: d.pid ? String(d.pid) : '', d: m ? m[1] + '-' + m[2] + '-' + m[3] : '', done: d.status === 'Done' }; }) };
+      inis: DATA.filter(function(d){ return d.lv === 'IN' && !prj27(d) && d.team === x && (ids.indexOf(d.pid) >= 0 || (!d.pid && d.tcq === q)) && d.status !== 'Dropped'; }).map(function(d){ var m = /(\d{4})\/(\d\d)\/(\d\d)$/.exec(d.period || ''); return { id: String(d.id), t: d.label, p: d.pic || '', kid: d.pid ? String(d.pid) : '', d: m ? m[1] + '-' + m[2] + '-' + m[3] : '', done: d.status === 'Done' }; }) };
   },
   /* S 를 서버에 맞춘다. base = 이 화면이 마지막으로 서버와 맞았을 때의 모습. 지우는 것은 base 에 있던 것만
      새 항목은 서버가 준 번호를 S 안에 그대로 적어 준다 */
