@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-6";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-7";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -8336,7 +8336,7 @@ function r5(){
 }
 function dw5(h){ var d = document.getElementById('dw5'); if(!d){ d = document.createElement('div'); d.id = 'dw5'; document.body.appendChild(d); } d.innerHTML = '<button class="z" onclick="cl5()">✕</button>' + h; d.style.display = 'block'; d.scrollTop = 0; }
 function cl5(){ var d = document.getElementById('dw5'); if(d) d.style.display = 'none'; }
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cl5(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ cl5(); var v = document.getElementById('team27View'), f = v && v.firstChild; if(f && f.contentWindow.closePk) f.contentWindow.closePk(); } });
 function fb5(x){ return '<button class="go" data-t="' + E27(x) + '" onclick="gb5(this.dataset.t)">' + L3('Team feedback', '이 팀 피드백 화면', 'Phản hồi nhóm') + '</button>'; }
 function dk5(id){
   var k = DATA.filter(function(d){ return d.id === id; })[0]; if(!k) return; var td = kids27(id), ot = []; (k.links || []).forEach(function(c){ lk5(c).forEach(function(x){ if(x.id !== id && ot.indexOf(x) < 0) ot.push(x); }); });
@@ -8648,6 +8648,8 @@ function lim(o){ if(o&&own()>MAXO){flash(MXM);return true} if(!o&&S().krs.length
 function up(i){var s=S(); var k=s.krs[i], o=blankObj(k.t); s.objs.push(o); k.oid=o.id; CUR=o.id; save(); renderT(); focusK(k.id); lim(1)||flash(UPM)}
 function upIni(id){id=fid(id);var s=S(), x=s.inis.filter(function(q){return String(q.id)===id})[0]; if(!x) return; var p=s.krs.filter(function(q){return q.id===x.kid})[0], o=blankObj(x.t), k={id:kid(),t:x.t,c:'S',v:'',p:x.p||'',links:p?(p.links||[]).slice():[],y:'Q',oid:o.id}; s.objs.push(o); s.krs.push(k); x.kid=k.id; CUR=o.id; closePk(); save(); renderT(); focusK(k.id); lim(1)||flash(UPM)}
 function closePk(){var d=document.getElementById('pk'); if(d) d.remove()}
+document.addEventListener('keydown',function(e){if(e.key==='Escape') closePk()});
+document.addEventListener('mousedown',function(e){if(!e.target.closest('#pk,.mini,.ic,.pick')) closePk()});   // 창 밖을 눌러도 닫힌다
 function pop(key,el,h){var o=document.getElementById('pk'); if(o){o.remove(); if(o.dataset.c===key) return} var r=el.getBoundingClientRect(), d=document.createElement('div'); d.id='pk'; d.dataset.c=key; d.className='pk'; d.innerHTML=h+'<div style="text-align:right;margin-top:6px"><button class="btn" onclick="closePk()">닫기</button></div>'; d.style.left=Math.min(r.left,innerWidth-270)+'px'; d.style.top=(r.bottom+4)+'px'; document.body.appendChild(d); if(r.bottom+4+d.offsetHeight>innerHeight-8) d.style.top=Math.max(8,r.top-d.offsetHeight-4)+'px'; lang9()}
 function showIni(kidv,el){kidv=fid(kidv);var a=S().inis.filter(function(x){return x.kid===kidv}), ed=!document.body.classList.contains('ro9'); pop('i'+kidv,el,'<div class="pkh">이니셔티브 <span class="small">담당자가 My Tasks 에서 적습니다</span></div>'+(a.length?a.map(function(x){return '<div class="il"><span data-raw>'+esc(B.tl(x.t))+(x.p?' <i>'+esc(x.p)+'</i>':'')+'</span>'+(ed?'<span class="mini" onclick="upIni(\''+x.id+'\')">오브젝티브로 ↑</span>':'')+'</div>'}).join(''):'<div class="small">아직 없음</div>'))}
 function pickCo(id,el){id=fid(id);var o=S().objs.filter(function(x){return x.id===id})[0]; pop('o'+id,el,'<div class="pkh">같이 책임질 팀 <span class="small">그 팀 카드에도 이 오브젝티브가 보입니다</span></div>'+TEAMS.filter(function(x){return x!==curTeam()}).map(function(x){return '<label data-raw><input type="checkbox" '+(o.co.indexOf(x)>=0?'checked':'')+' data-t="'+esc(x)+'" onchange="setCo(\''+id+'\',this.dataset.t,this.checked)"> '+esc(x)+'</label>'}).join(''))}
