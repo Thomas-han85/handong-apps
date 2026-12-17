@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.16-2";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-1";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -783,6 +783,8 @@ body:not(.yr27) .my27,body:not(.yr27) .v27seg{display:none}
 .cfg27{background:#FFF6E5;border:1px solid #F3D38A;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:12.5px}
 .au27{display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid #EEF2F6;font-size:12px}.au27.req{background:#FFF6E5}.au27 input{width:100%;font-size:12px;padding:4px 6px;border:1px solid #E2E8F0;border-radius:6px;margin-top:3px}.au27 select,.au27 button{font-size:12px;padding:4px 6px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer}.au27 em{font-style:normal;color:#94570B}.au27 small{color:#94A3B8}
 body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;padding-right:2px;overflow:visible}
+
+.do5{font-weight:700;color:#0D2137;margin-bottom:6px;padding-bottom:5px;border-bottom:2px solid #F5A623}.do5 b,.my27 .o b{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 6px;font-size:10.5px}.my27 .o small{font-weight:600;color:#1B3F8F}
 </style>
 </head>
 <body>
@@ -8044,6 +8046,11 @@ function cut27(s, n){ s = String(s || ''); return s.length > n ? s.slice(0, n) +
 function nm27(p){ return String(p || '').split(/[,+&\/]/).map(function(x){ return x.trim(); }).filter(Boolean); }
 function qOk27(k){ return k.kty === 'Y' || (k.q || QTR27) === QTR27; }
 function tks27(t){ return DATA.filter(function(d){ return d.lv === 'TK' && (!t || d.team === t) && qOk27(d); }).sort(function(a, b){ return a.kty === b.kty ? a.id - b.id : (a.kty === 'Y' ? -1 : 1); }); }
+/* 팀 오브젝티브(1~3개): TO 에 co(공동 팀)·okq(분기별 합의), 팀 KR 에 oid(어느 TO). oid 가 없으면 그 팀 첫 오브젝티브 */
+function tos27(x){ var a = DATA.filter(function(d){ return d.lv === 'TO' && d.team === x; }).sort(function(p, q){ return p.id - q.id; }); return a.concat(DATA.filter(function(d){ return d.lv === 'TO' && d.team !== x && (d.co || []).indexOf(x) >= 0; })); }
+function oid27(k, os){ os = os || tos27(k.team); var i = String(k.oid || ''); return os.some(function(o){ return String(o.id) === i; }) ? i : (os[0] ? String(os[0].id) : ''); }
+function ok27(x, q){ var o = DATA.filter(function(d){ return d.lv === 'TO' && d.team === x && d.okq && d.okq[q]; })[0]; return o ? o.okq[q] : null; }
+function grp27(x){ var os = tos27(x), ks = tks27(x); return os.length ? os.map(function(o){ return { o: o, k: ks.filter(function(k){ return oid27(k, os) === String(o.id); }) }; }) : [{ o: null, k: ks }]; }
 function teams27(){ var have = {}; DATA.forEach(function(d){ if((d.lv === 'TK' || d.lv === 'TO') && d.team) have[d.team] = 1; }); return TORD27.filter(function(t){ return have[t]; }).concat(Object.keys(have).filter(function(t){ return TORD27.indexOf(t) < 0; }).sort()); }
 function co27(c){ return DATA.filter(function(d){ return d.lv === 'KR' && d.kr === c; })[0]; }
 function kids27(id){ return DATA.filter(function(d){ return d.pid === id && (d.lv === 'IN' || d.lv === 'TD') && d.status !== 'Dropped'; }); }
@@ -8063,14 +8070,17 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
     if(!is27() || V27 === 'co') return _g();
     var q = (document.getElementById('searchInput') || { value: '' }).value.toLowerCase(), f = (document.getElementById('filterTeamList') || { value: '' }).value, out = [];
     teams27().forEach(function(tm){
-      if(f && f !== tm) return; var r = [], o = DATA.filter(function(d){ return d.lv === 'TO' && d.team === tm; })[0];
-      tks27(tm).forEach(function(k){
-        if(stFilters.size && !stFilters.has(k.status)) return;
-        if(q && (k.label + TL(k.label) + tm + (k.pic || '') + (k.links || []).join()).toLowerCase().indexOf(q) < 0) return;
-        r.push(Object.assign({}, k, { depth: 1 }));
-        if(!collapsed.has(k.id)) (function w(id, dp){ DATA.forEach(function(d){ if(d.pid === id){ r.push(Object.assign({}, d, { depth: dp })); if(!collapsed.has(d.id)) w(d.id, dp + 1); } }); })(k.id, 2);
+      if(f && f !== tm) return;
+      grp27(tm).forEach(function(g){
+        var r = [];
+        g.k.forEach(function(k){
+          if(stFilters.size && !stFilters.has(k.status)) return;
+          if(q && (k.label + TL(k.label) + tm + (k.pic || '') + (k.links || []).join()).toLowerCase().indexOf(q) < 0) return;
+          r.push(Object.assign({}, k, { depth: 1 }));
+          if(!collapsed.has(k.id)) (function w(id, dp){ DATA.forEach(function(d){ if(d.pid === id){ r.push(Object.assign({}, d, { depth: dp })); if(!collapsed.has(d.id)) w(d.id, dp + 1); } }); })(k.id, 2);
+        });
+        if(r.length || (g.o && !q)){ if(g.o) out.push(Object.assign({}, g.o, { depth: 0 })); out = out.concat(r); }
       });
-      if(r.length || (o && !q)){ if(o) out.push(Object.assign({}, o, { depth: 0 })); out = out.concat(r); }
     });
     return out;
   };
@@ -8084,6 +8094,7 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
         if(c) c.insertAdjacentHTML('afterbegin', cmt27(d.cmt));
         if(tm){ var L = linked27(d.kr); tm.classList.add('tm27'); tm.innerHTML = (L.length ? L.map(function(x){ return '<i>' + E27(x) + '</i>'; }).join('') : '<em>' + L3('No team yet', '받은 팀 없음', 'Chưa có nhóm') + '</em>') + (d.pic ? '<div>' + E27(d.pic) + '</div>' : ''); tm.nextElementSibling.remove(); tm.nextElementSibling.remove(); tm.colSpan = 3; }
       }
+      if(d.lv === 'TO' && (d.co || []).length && tm) tm.innerHTML = '<b>' + E27([d.team].concat(d.co).join(' + ')) + '</b>';
       if(d.lv === 'TO' && b) b.textContent = L3('TEAM OBJ', '팀 목표', 'MỤC TIÊU NHÓM');
       if(d.lv === 'TK'){
         tr.classList.add('t27-' + (d.kty || 'Q')); if(b) b.textContent = L3('Team ', '팀 ', 'Nhóm · ') + kty27(d.kty);
@@ -8193,13 +8204,13 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     var ts = teams27().filter(function(x){ return DATA.some(function(d){ return d.team === x && (d.lv === 'TK' || d.lv === 'IN') && me(d.pic); }) || (p === myPicName() && (AUTH.user.teams || []).indexOf(x) >= 0); });
     if(ts.length){
       if(ts.indexOf(MYT27) < 0) MYT27 = ts[0];
-      var ob = DATA.filter(function(d){ return d.lv === 'TO' && d.team === MYT27; })[0], own = p === myPicName(), e = document.createElement('div'); e.className = 'my27';
-      e.innerHTML = '<div class="h"><b>' + QTR27 + ' ' + L3('team card', '팀 카드', 'thẻ nhóm') + '</b>' + ts.map(function(x){ return '<button class="' + (x === MYT27 ? 'on' : '') + '" onclick="myt27(this.textContent)">' + E27(x) + '</button>'; }).join('') + '</div>' + (ob && ob.label ? '<div class="o">' + X27(ob) + '</div>' : '')
-        + (tks27(MYT27).map(function(k){
+      var own = p === myPicName(), e = document.createElement('div'); e.className = 'my27';
+      e.innerHTML = '<div class="h"><b>' + QTR27 + ' ' + L3('team card', '팀 카드', 'thẻ nhóm') + '</b>' + ts.map(function(x){ return '<button class="' + (x === MYT27 ? 'on' : '') + '" onclick="myt27(this.textContent)">' + E27(x) + '</button>'; }).join('') + '</div>'
+        + (grp27(MYT27).map(function(g, gi){ return (g.o && g.o.label && (g.k.length || g.o.team === MYT27) ? '<div class="o"><b>O' + (gi + 1) + '</b> ' + X27(g.o) + ((g.o.co || []).length ? ' <small>' + E27([g.o.team].concat(g.o.co).join(' + ')) + '</small>' : '') + '</div>' : '') + g.k.map(function(k){
           var n = kids27(k.id).filter(function(d){ return me(d.pic) && d.status !== 'Done'; }).length, on = inPb27(k, p);
           return '<div class="r ' + (k.kty || 'Q') + (me(k.pic) ? ' me' : '') + '" title="' + L3('Click to open it as a project below', '누르면 아래 프로젝트 카드로 갑니다', 'Bấm để mở thành dự án bên dưới') + '" onclick="proj27(' + k.id + ')">' + cmt27(k.cmt) + '<span class="x">' + (k.kty === 'Y' ? '[' + L3('Annual', '연간', 'Năm') + '] ' : '') + X27(k) + '</span>' + (n ? '<span class="n">' + L3('My initiatives ', '내 이니셔티브 ', 'Sáng kiến của tôi ') + n + '</span>' : '') + '<b class="v">' + E27(tv27(k.tv)) + '</b>'
             + (on ? '<button class="on">' + L3('In projects', '프로젝트에 있음', 'Đã có') + '</button>' + (own && mypb27().indexOf(k.id) >= 0 ? '<button title="' + L3('Remove the card (initiatives stay)', '카드만 내립니다 (이니셔티브는 남습니다)', 'Bỏ thẻ (giữ sáng kiến)') + '" onclick="event.stopPropagation();unproj27(' + k.id + ')">✕</button>' : '') : '<button>' + L3('To projects ↓', '프로젝트로 ↓', 'Vào dự án ↓') + '</button>') + '</div>';
-        }).join('') || '<div class="r"><span class="x">' + L3('This team has no KR yet.', '이 팀은 아직 KR 을 적지 않았습니다.', 'Nhóm chưa có KR.') + '</span></div>');
+        }).join(''); }).join('') || '<div class="r"><span class="x">' + L3('This team has no KR yet.', '이 팀은 아직 KR 을 적지 않았습니다.', 'Nhóm chưa có KR.') + '</span></div>');
       el.insertBefore(e, el.firstChild);
     }
     el.querySelectorAll('[data-pbc]').forEach(function(c){
@@ -8322,8 +8333,7 @@ function dk5(id){
   dw5('<div class="mu">' + E27(k.team) + ' · ' + kty27(k.kty) + '</div><h4>' + dot5(k) + ' ' + X27(k) + '</h4><div style="margin-bottom:10px">' + cmt27(k.cmt) + '</div><div class="b"><u>' + L3('Target / now / confidence', '목표 / 현재 / 자신감', 'Chỉ tiêu / hiện tại / tự tin') + '</u>' + (E27(tv27(k.tv)) || '—') + ' / ' + (E27(k.actual) || '—') + ' / ' + conf27(k.conf) + '</div><div class="b"><u>' + L3('Company KR', '전사 KR', 'KR công ty') + '</u>' + ((k.links || []).map(function(c){ return '<div><b>' + E27(c) + '</b> ' + (co27(c) ? X27(co27(c)) : '') + '</div>'; }).join('') || OW5()) + '</div><div class="b"><u>' + t('thPic') + '</u>' + (E27(k.pic) || '—') + '</div><div class="b"><u>' + L3('Initiatives ', '이니셔티브 ', 'Sáng kiến ') + td.length + '</u>' + (td.map(function(x){ return '<div>' + (x.status === 'Done' ? '☑' : '☐') + ' ' + X27(x) + ' <span class="mu">' + E27(x.pic) + '</span></div>'; }).join('') || '—') + '</div><div class="b"><u>' + L3('Other teams on the same company KR', '같은 전사 KR 을 받은 다른 팀', 'Nhóm khác cùng KR công ty') + '</u>' + (ot.map(function(x){ return '<div class="kk" onclick="dk5(' + x.id + ')">' + dot5(x) + ' <b>' + E27(x.team) + '</b> ' + cut27(X27(x), 60) + '</div>'; }).join('') || '—') + '</div>' + fb5(k.team));
 }
 function dtm5(x){
-  var o = DATA.filter(function(d){ return d.lv === 'TO' && d.team === x; })[0];
-  dw5('<h4>' + E27(x) + '</h4><div style="margin-bottom:10px">' + (o ? X27(o) : '') + '</div>' + ['Y', 'Q'].map(function(y){ var a = tks27(x).filter(function(k){ return (k.kty || 'Q') === y; }); return a.length ? '<div class="b"><u>' + kty27(y) + '</u>' + a.map(function(k){ return '<div class="kk" onclick="dk5(' + k.id + ')">' + dot5(k) + ' ' + cmt27(k.cmt) + X27(k) + '<div class="mu">👤 ' + (E27(k.pic) || '—') + ' · ' + (E27(tv27(k.tv)) || '—') + '</div></div>'; }).join('') + '</div>' : ''; }).join('') + fb5(x));
+  dw5('<h4>' + E27(x) + '</h4>' + grp27(x).map(function(g, i){ return g.k.length || g.o ? '<div class="b">' + (g.o ? '<div class="do5"><b>O' + (i + 1) + '</b> ' + X27(g.o) + '</div>' : '') + g.k.map(function(k){ return '<div class="kk" onclick="dk5(' + k.id + ')">' + dot5(k) + ' ' + cmt27(k.cmt) + X27(k) + '<div class="mu">' + kty27(k.kty) + ' · 👤 ' + (E27(k.pic) || '—') + ' · ' + (E27(tv27(k.tv)) || '—') + '</div></div>'; }).join('') + '</div>' : ''; }).join('') + fb5(x));
 }
 async function gb5(x){ cl5(); goTab('boost'); await bfEnsure(); bfFillTeams(); go27(x); }
 
@@ -8356,15 +8366,19 @@ async function accNames27(){ if(_accNames.length) return; try{ _accNames = (awai
 var TCB = {
   lang: function(){ return currentLang; }, tl: function(s){ return TL(s); }, qtr: function(){ return QTR27; },
   priv: function(){ return AUTH.isPriv(); },
+  admin: function(){ return AUTH.user.role === 'admin'; }, tv: function(v){ return tv27(v); },
+  others: function(x, oid, q){ return DATA.filter(function(d){ return d.lv === 'TK' && d.team !== x && String(d.oid || '') === String(oid) && (d.kty === 'Y' || (d.q || QTR27) === q); }); },
+  setOk: async function(x, q, on){ var o = DATA.filter(function(d){ return d.lv === 'TO' && d.team === x; })[0]; if(!o) return; var sn = snapItem(o), m = Object.assign({}, o.okq || {}), n = new Date(); if(on) m[q] = { by: AUTH.user.username, t: (n.getMonth() + 1) + '/' + n.getDate() }; else delete m[q]; o.okq = m; if(!(await nasUpdateItem(o))) restoreItem(o, sn); saveData(); },
   canEdit: function(x){ return AUTH.isPriv() || (AUTH.user.teams || []).some(function(y){ return y.toLowerCase() === String(x).toLowerCase(); }); },
   teams: function(){ var a = teams27(); return TORD27.concat(a.filter(function(x){ return TORD27.indexOf(x) < 0; })); },
   mine: function(){ var m = (AUTH.user.teams || []), a = TCB.teams().filter(function(x){ return m.indexOf(x) >= 0; }); return a[0] || ''; },
   co: function(){ return os5().map(function(o, i){ return { o: 'O' + (i + 1), t: TL(o.label).replace(/^O\d+\s+/, ''), k: DATA.filter(function(d){ return d.lv === 'KR' && d.pid === o.id; }).map(function(k){ return [k.kr, k.kty || 'Y', k.cmt || 'S', k.label, k.tv || '']; }) }; }); },
   people: function(x){ var a = []; DATA.forEach(function(d){ if(d.team === x) a = a.concat(nm27(d.pic)); }); return a.concat(_accNames).filter(function(y, i, z){ return y && z.indexOf(y) === i; }); },
   build: function(x, q){
-    var o = DATA.filter(function(d){ return d.lv === 'TO' && d.team === x; })[0], ks = DATA.filter(function(d){ return d.lv === 'TK' && d.team === x && (d.kty === 'Y' || (d.q || QTR27) === q); }).sort(function(a, b){ return a.id - b.id; }), ids = ks.map(function(k){ return k.id; });
-    return { o: o ? o.label : '',
-      krs: ks.map(function(k){ return { id: String(k.id), t: k.label, c: k.cmt || 'S', v: k.tv || '', p: k.pic || '', links: (k.links || []).slice(), y: k.kty || 'Q' }; }),
+    var os = tos27(x).map(function(d){ return { id: String(d.id), t: d.label || '', co: (d.co || []).slice(), own: d.team === x, by: d.team }; }), ks = DATA.filter(function(d){ return d.lv === 'TK' && d.team === x && (d.kty === 'Y' || (d.q || QTR27) === q); }).sort(function(a, b){ return a.id - b.id; }), ids = ks.map(function(k){ return k.id; });
+    if(!os.some(function(o){ return o.own; })) os.unshift({ id: 'n-' + x, t: '', co: [], own: true, by: x });
+    return { objs: os, ok: ok27(x, q),
+      krs: ks.map(function(k){ return { id: String(k.id), t: k.label, c: k.cmt || 'S', v: k.tv || '', p: k.pic || '', links: (k.links || []).slice(), y: k.kty || 'Q', oid: oid27(k, os) }; }),
       inis: DATA.filter(function(d){ return d.lv === 'IN' && d.team === x && (ids.indexOf(d.pid) >= 0 || (!d.pid && d.tcq === q)) && d.status !== 'Dropped'; }).map(function(d){ var m = /(\d{4})\/(\d\d)\/(\d\d)$/.exec(d.period || ''); return { id: String(d.id), t: d.label, p: d.pic || '', kid: d.pid ? String(d.pid) : '', d: m ? m[1] + '-' + m[2] + '-' + m[3] : '', done: d.status === 'Done' }; }) };
   },
   /* S 를 서버에 맞춘다. base = 이 화면이 마지막으로 서버와 맞았을 때의 모습. 지우는 것은 base 에 있던 것만
@@ -8383,11 +8397,14 @@ var TCB = {
     }
     function same(a, b){ return b && JSON.stringify(a) === JSON.stringify(b); }
     var bk = {}, bi = {}; base.krs.forEach(function(k){ bk[k.id] = k; }); base.inis.forEach(function(k){ bi[k.id] = k; });
-    if((S.o || '') !== (base.o || '')){ var to = DATA.filter(function(d){ return d.lv === 'TO' && d.team === x; })[0]; if(to) await put(to, { label: S.o || '' }); else if((S.o || '').trim()) await add({ lv: 'TO', label: S.o }); }
-    var krs = S.krs.slice(), inis = S.inis.slice(), i;
+    var bo = {}, i, objs = S.objs.slice(), krs = S.krs.slice(), inis = S.inis.slice(); base.objs.forEach(function(o){ bo[o.id] = o; });
+    for(i = 0; i < objs.length; i++){
+      var ob = objs[i]; if(!ob.own || same(ob, bo[ob.id])) continue; var to = row('TO', ob.id), go = { label: ob.t || '', co: ob.co || [] };
+      if(to) await put(to, go); else if(go.label.trim()){ var oo = ob.id, no = await add(Object.assign({ lv: 'TO' }, go)); if(no){ ob.id = String(no.id); S.krs.forEach(function(z){ if(z.oid === oo) z.oid = ob.id; }); } }
+    }
     for(i = 0; i < krs.length; i++){
       var k = krs[i]; if(same(k, bk[k.id])) continue;                // 안 고친 줄은 건드리지 않는다 — 남이 고친 것을 덮지 않게
-      var n = num27(k.v), L = (k.links || []).filter(co27), f = { label: k.t || '', cmt: k.c, kty: k.y || 'Q', q: k.y === 'Y' ? '' : q, links: L, tv: k.v || '', pic: k.p || '', pid: L.length ? co27(L[0]).id : 0, kr: L[0] || '', target: n ? n.n : '', unit: n ? n.u : 'ea', dir: n && n.dec ? 'dec' : '', period: k.y === 'Y' ? '2027' : per };
+      var n = num27(k.v), L = (k.links || []).filter(co27), f = { oid: /^\d+$/.test(k.oid || '') ? +k.oid : 0, label: k.t || '', cmt: k.c, kty: k.y || 'Q', q: k.y === 'Y' ? '' : q, links: L, tv: k.v || '', pic: k.p || '', pid: L.length ? co27(L[0]).id : 0, kr: L[0] || '', target: n ? n.n : '', unit: n ? n.u : 'ea', dir: n && n.dec ? 'dec' : '', period: k.y === 'Y' ? '2027' : per };
       var d = row('TK', k.id);
       if(d) await put(d, f); else if((k.t || '').trim()){ var old = k.id, nd = await add(Object.assign({ lv: 'TK' }, f)); if(nd){ k.id = String(nd.id); S.inis.forEach(function(z){ if(z.kid === old) z.kid = k.id; }); } }
     }
@@ -8397,7 +8414,7 @@ var TCB = {
       if(z.d && (!e || String(e.period || '').slice(-10) !== z.d.replace(/-/g, '/'))) g.period = z.d.replace(/-/g, '/');
       if(e) await put(e, g); else if((z.t || '').trim()){ var ne = await add(Object.assign({ lv: 'IN', period: per }, g)); if(ne) z.id = String(ne.id); }
     }
-    var gone = base.krs.filter(function(a){ return !S.krs.some(function(b){ return String(b.id) === a.id; }); }).concat(base.inis.filter(function(a){ return !S.inis.some(function(b){ return String(b.id) === a.id; }); })).map(function(a){ return +a.id; }).filter(function(id){ return DATA.some(function(d){ return d.id === id; }); });
+    var gone = base.objs.filter(function(a){ return a.own && !S.objs.some(function(c){ return String(c.id) === a.id; }); }).concat(base.krs.filter(function(a){ return !S.krs.some(function(b){ return String(b.id) === a.id; }); })).concat(base.inis.filter(function(a){ return !S.inis.some(function(b){ return String(b.id) === a.id; }); })).map(function(a){ return +a.id; }).filter(function(id){ return DATA.some(function(d){ return d.id === id; }); });
     if(gone.length){ try{ await okrApi('delete_item', { ids: gone }); DATA = DATA.filter(function(d){ return gone.indexOf(d.id) < 0; }); }catch(err){ ok = false; } }
     saveData(); return ok;
   }
@@ -8515,6 +8532,20 @@ body{margin:0;font-family:"Malgun Gothic","맑은 고딕",'IBM Plex Sans',sans-s
 .warn{font-size:11.5px;color:#94570B;background:#FFF6E5;border:1px solid #F3D38A;border-radius:6px;padding:6px 9px;margin-top:8px}
 html.emb .top{display:none}html.emb .bar{top:0}html.emb .wrap{height:calc(100vh - 46px)}
 .ro9 .right{opacity:.75}.ro9 .add,.ro9 .mini,.ro9 .del,.ro9 .ini .x,.np9 .add.pick{display:none!important}html.emb .draft{display:none}
+.btn.addo{width:100%;padding:9px;border-style:dashed;color:var(--blue)}
+.obj{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden}.obj.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.obj.drop,.tkr.drop{outline:2px dashed #1565C0;outline-offset:-2px}
+.obh{background:var(--navy);display:flex;align-items:center;gap:8px;padding:7px 10px}.obh .lvb{background:var(--gold);color:var(--navy);font-size:11px}.obh .car{color:#fff;cursor:pointer;width:12px}.obh .kc{color:#C9D8E8;font-weight:700;white-space:nowrap}.obh .del{position:static;color:#9BB8D4}
+.obh .oin{flex:1;min-width:0;background:#1A3A5C;border-color:#2A4F78;color:#fff;font-size:14px;padding:6px 9px}.obh .oin::placeholder{color:#8FA9C4;font-weight:400}.obj.ext .obh{background:#3F5A73}
+.cot{padding:6px 12px;font-size:11.5px;color:var(--t2);border-bottom:1px solid var(--bl)}.cot b{background:#E8EEFB;color:#1B3F8F;border-radius:8px;padding:0 7px;margin-right:2px}
+.obj .tkr{border:0;border-bottom:1px solid var(--bl);border-radius:0;margin:0;padding:8px 12px;background:#fff}.obj .tkr.Y{background:#E9ECF1}
+.r1{display:flex;align-items:center;gap:7px}.r1 .n{white-space:nowrap;margin:0;font-size:11.5px}.r1 .kin{flex:1;min-width:0;font:inherit;font-weight:600;padding:5px 8px;border:1px solid var(--border);border-radius:5px}.r1 .del{position:static}.grip{cursor:grab;color:#9AA6B6}
+.r2{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:6px 0 0 20px;color:var(--t2);font-size:11.5px}.r2 input,.r2 select{font:inherit;padding:3px 6px;border:1px solid var(--border);border-radius:5px;background:#fff}.r2 .ls,.r2 .mv{width:76px}.r2 input.mt{background:#FFF6E5;border-color:#F3D38A}.r2 .sp,.okb .sp{flex:1}
+.ic{cursor:pointer;color:var(--t2);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.ak{display:flex;gap:6px;padding:8px 12px}.emp{padding:12px;color:var(--t2)}
+.oth{padding:6px 12px;background:#F7F8FB;border-bottom:1px solid var(--bl)}.oth div{display:flex;gap:8px;padding:3px 0;color:var(--t2)}.oth b{min-width:52px}.oth span{flex:1}.oth em{font-style:normal;font-weight:700}
+.okb{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px}.okb.done{background:#E6F4EA;border-color:#A9D3B0;color:#16723A}.okb .small{color:var(--t2)}.kn{font-weight:800;font-size:14px;color:var(--navy);white-space:nowrap}.kn.over{color:#B91C1C}
+.il{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:5px 0;border-top:1px solid var(--bl)}.il i{font-style:normal;color:var(--t3)}.il .mini{white-space:nowrap}
+#fl{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;display:none;z-index:40}#fl.on{display:block}
+.ro9 .right{opacity:1}.ro9 .upb,.ro9 .ak,.ro9 .addo,.ro9 .grip,.ro9 .ls,.ro9 .mv{display:none!important}.ro9 .right input{background:transparent;border-color:transparent}.ro9 .obh .oin{background:transparent}.ro9 .tog,.ro9 .chip{pointer-events:none}
 </style><script>if(window.self!==window.top)document.documentElement.className='emb'<\/script></head><body>
 <div class="top"><span class="brand">HANDONG</span><div class="nav"><span style="cursor:pointer" onclick="location.href=encodeURI('13_2027 OKR 통합 시연판.html')">OKR List</span><span class="on">Team Card</span><span style="cursor:pointer" onclick="location.href=encodeURI('13_2027 OKR 통합 시연판.html')">My Tasks</span></div><span class="draft">시안 · 저장은 이 브라우저에만</span></div>
 <div class="bar">
@@ -8526,24 +8557,14 @@ html.emb .top{display:none}html.emb .bar{top:0}html.emb .wrap{height:calc(100vh 
 </div>
 <div class="wrap">
  <div class="pane left">
-  <div class="ph">전사 OKR 2027 <span class="hint">— 「+ 팀 KR」= 지금 고른 팀에 이 KR 문장·목표를 초안으로 추가 · 「팀 지정」= 여러 팀에 한 번에 초안 · 오른쪽 KR 칸으로 끌어다 놓으면 연결만 더함</span></div>
+  <div class="ph">전사 OKR 2027 <span class="hint">— 누르면 오른쪽에서 고른 오브젝티브 안에 KR 로 들어갑니다 · 오른쪽 KR 줄로 끌어다 놓으면 연결만 더합니다</span></div>
   <div id="co"></div>
  </div>
  <div class="pane right">
-  <div class="card"><h3>우리 팀 Objective (이번 분기)</h3>
-   <input class="oin" id="tobj" placeholder="예: 원가를 물량으로 촘촘하게 지킨다" oninput="S().o=this.value;save()">
-   <div class="small" style="margin-top:4px">한 문장, 방향. 숫자는 아래 KR 에.</div></div>
-  <div class="card yr"><h3>우리 팀 연간 KR <span class="small">— 한두 개 · 1년 내내 책임지는 숫자(전사 연간 KR 의 우리 몫)</span></h3>
-   <div id="tykrs"></div>
-   <button class="btn" onclick="addKR('Y')">+ 연간 KR 직접 추가</button></div>
-  <div class="card"><h3>우리 팀 분기 KR <span class="small">— 이번 분기 집중 · 3개 안팎 · 책임자 1명</span></h3>
-   <div id="tkrs"></div>
-   <button class="btn" onclick="addKR('Q')">+ 분기 KR 직접 추가</button>
-   <div id="warn"></div></div>
-  <div class="card"><h3>실행 (Plan &amp; Review) <span class="small">— 담당을 적은 줄은 그 사람의 「My Tasks」 화면에 이니셔티브로 나옵니다</span></h3>
-   <div class="ini small" style="font-weight:700"><span>No</span><span>Initiative</span><span>담당</span><span>어느 KR</span><span>기한</span><span></span></div>
-   <div id="inis"></div><datalist id="mlist"></datalist>
-   <button class="btn" onclick="addIni()">+ 실행 추가</button></div>
+  <div id="okb"></div>
+  <div id="objs"></div>
+  <button class="btn addo" id="addo" onclick="addObj()">+ 오브젝티브</button>
+  <datalist id="mlist"></datalist>
  </div>
 </div>
 <script>
@@ -8557,27 +8578,26 @@ function kid(){return 'k'+Date.now().toString(36)+Math.random().toString(36).sli
 function names(p){return String(p||'').split(/[,+&\/]/).map(function(x){return x.trim()}).filter(Boolean)}
 var XP={};
 function members(x){var a=B.people(x).concat(XP[x]||[]); S(x).krs.forEach(function(k){a=a.concat(names(k.p))}); S(x).inis.forEach(function(y){a=a.concat(names(y.p))}); return a.filter(function(y,i){return a.indexOf(y)===i})}
-function pplOf(kidv){var s=S(), c={}; s.inis.forEach(function(x){ if(x.kid===kidv) names(x.p).forEach(function(n){c[n]=(c[n]||0)+1}) }); return c}
 function curTeam(){return document.getElementById('team').value}
 function teamsOf(c){return TEAMS.filter(function(x){return S(x).krs.some(function(k){return (k.links||[]).indexOf(c)>=0})})}
-var _t;
+var _t, PEND={};
 function save(say,team){ DIRTY[(team||curTeam())+'|'+document.getElementById('qtr').value]=1; clearTimeout(_t); _t=setTimeout(tcSave,say?0:900); stat(); }
 function tcSave(){ clearTimeout(_t); var ks=Object.keys(DIRTY); DIRTY={};
- ks.forEach(function(k){ BUSY++; stat(); _q=_q.then(async function(){ var p=k.split('|'), s=DB[k]; if(!s){BUSY--;return}
-   var rk=s.krs.map(function(o){return [o,cl(o)]}), ri=s.inis.map(function(o){return [o,cl(o)]}), oo=s.o, ok=false;
+ ks.forEach(function(k){ BUSY++; PEND[k]=(PEND[k]||0)+1; stat(); _q=_q.then(async function(){ var p=k.split('|'), s=DB[k]; PEND[k]--; if(!s){BUSY--;return}
+   var ro=s.objs.map(function(o){return [o,cl(o)]}), rk=s.krs.map(function(o){return [o,cl(o)]}), ri=s.inis.map(function(o){return [o,cl(o)]}), ok=false;
    try{ ok=await B.sync(p[0],p[1],s,BASE[k]); }catch(e){ ok=false }
    BUSY--;
-   if(ok){ var mp={}; rk.forEach(function(x){mp[x[1].id]=x[0].id; x[1].id=x[0].id}); ri.forEach(function(x){ if(x[0].id) x[1].id=x[0].id; if(mp[x[1].kid]) x[1].kid=mp[x[1].kid] });
-     var yb=JSON.stringify(BASE[k].krs.filter(function(z){return z.y==='Y'})), ya=JSON.stringify(rk.map(function(x){return x[1]}).filter(function(z){return z.y==='Y'}));
-     BASE[k]={o:oo,krs:rk.map(function(x){return x[1]}),inis:ri.map(function(x){return x[1]})};
-     if(ya!==yb) Object.keys(DB).forEach(function(z){ if(z!==k&&z.split('|')[0]===p[0]&&!DIRTY[z]){delete DB[z];delete BASE[z]} });
+   if(ok){ var mo={}, mp={}; ro.forEach(function(x){mo[x[1].id]=x[0].id; if(x[1].id===CUR) CUR=x[0].id; x[1].id=x[0].id});
+     rk.forEach(function(x){mp[x[1].id]=x[0].id; x[1].id=x[0].id; if(mo[x[1].oid]) x[1].oid=mo[x[1].oid]}); ri.forEach(function(x){ if(x[0].id) x[1].id=x[0].id; if(mp[x[1].kid]) x[1].kid=mp[x[1].kid] });
+     BASE[k]={objs:ro.map(function(x){return x[1]}),krs:rk.map(function(x){return x[1]}),inis:ri.map(function(x){return x[1]}),ok:s.ok};
+     Object.keys(DB).forEach(function(z){ if(z!==k&&!DIRTY[z]&&!PEND[z]){delete DB[z];delete BASE[z]} });
      if(!typing()) renderT(); else stat(); }
    else { delete DB[k]; delete BASE[k]; reco(); renderT(); } }) });
  return _q }
 function typing(){var e=document.activeElement; return !!(e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&e.type!=='checkbox')}
-function tcRefresh(){ lang9(); if(BUSY||Object.keys(DIRTY).length||typing()) return; DB={};BASE={};reco();renderT() }
+function tcRefresh(){ lang9(); if(BUSY||Object.keys(DIRTY).length||typing()||document.getElementById('pk')) return; DB={};BASE={};reco();renderT() }
 window.tcSave=tcSave; window.tcRefresh=tcRefresh;
-function flash(m){}
+var _ft; function flash(m){var e=document.getElementById('fl'); if(!e){e=document.createElement('div');e.id='fl';document.body.appendChild(e)} e.textContent=LX(m); e.className='on'; clearTimeout(_ft); _ft=setTimeout(function(){e.className=''},3600)}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function tag(c){return c==='C'?'<span class="tg c">확약</span>':'<span class="tg s">도전</span>'}
 function renderCo(){
@@ -8587,48 +8607,68 @@ function renderCo(){
   function row(k){return '<div class="kr '+k[1]+(cnt[k[0]]?' linked':'')+'" draggable="true" ondragstart="event.dataTransfer.setData(\'text\',\''+k[0]+'\')" onclick="fromCo(\''+k[0]+'\')">'
    +'<span class="code">'+k[0]+'</span><span class="txt">'+tag(k[2])+'<span data-raw>'+esc(B.tl(k[3]))+'</span></span>'
    +'<span class="tms">'+teamsOf(k[0]).map(function(t){return '<span class="tc'+(t===curTeam()?' me':'')+'">'+SHORT[t]+'</span>'}).join('')+'</span>'
-   +'<span class="add" onclick="event.stopPropagation();fromCo(\''+k[0]+'\')">+ 팀 KR</span><span class="add pick" title="여러 팀에 한 번에 초안 넣기" onclick="event.stopPropagation();pick(\''+k[0]+'\',this)">팀 지정</span></div>'}
+   +'<span class="add" onclick="event.stopPropagation();fromCo(\''+k[0]+'\')">+ '+curNo()+'</span><span class="add pick" title="여러 팀에 한 번에 초안 넣기" onclick="event.stopPropagation();pick(\''+k[0]+'\',this)">팀 지정</span></div>'}
   return '<div class="ob"><div class="oh"><span class="lvb">'+o.o+'</span>'+'<span data-raw>'+esc(o.t)+'</span></div>'
    +'<div class="grp">연간 KR</div>'+y.map(row).join('')+'<div class="grp">분기 KR — 이번 분기 회사 집중</div>'+q.map(row).join('')+'</div>';
  }).join('');
 }
+/* 팀 오브젝티브 1~3개, 그 안에 KR. 합의는 KR 까지 — 이니셔티브는 담당자가 My Tasks 에서 */
+var CUR='', SHUT={}, MAXO=3, MAXK=7;
+function qv(){return document.getElementById('qtr').value}
+function cur(){var o=S().objs; if(!o.some(function(x){return x.id===CUR})) CUR=o[0]?o[0].id:''; return CUR}
+function curNo(){var c=cur(), n=0; S().objs.forEach(function(o,i){if(o.id===c) n=i+1}); return 'O'+(n||1)}
+function setCur(id){ if(CUR===id) return; CUR=id; [].forEach.call(document.querySelectorAll('.obj'),function(e){e.classList.toggle('cur',e.dataset.o===id)}); renderCo(); lang9() }
+function drag(e,k){ if(/^(INPUT|SELECT)$/.test(e.target.tagName)) return; e.dataTransfer.setData('text','k:'+k); e.stopPropagation() }
+function over(e,el){e.preventDefault();e.stopPropagation();el.classList.add('drop')}
+function dropO(e,el,oid){e.preventDefault();e.stopPropagation();el.classList.remove('drop'); var x=e.dataTransfer.getData('text'); if(x.slice(0,2)==='k:') moveK(x.slice(2),oid); else if(KR[x]){CUR=oid;fromCo(x)} }
+function dropK(e,el,i,oid){e.preventDefault();e.stopPropagation();el.classList.remove('drop'); var x=e.dataTransfer.getData('text'); if(x.slice(0,2)==='k:') moveK(x.slice(2),oid); else if(KR[x]) link(i,x) }
+function moveK(id,oid){var k=S().krs.filter(function(q){return q.id===id})[0]; if(!k||k.oid===oid||document.body.classList.contains('ro9')) return; k.oid=oid; CUR=oid; SHUT[oid]=0; save(); renderT()}
+function blankObj(x){return {id:kid(),t:x||'',co:[],own:true,by:curTeam()}}
+function addObj(){var s=S(), o=blankObj(); s.objs.push(o); CUR=o.id; renderT(); var e=document.querySelector('.obj[data-o="'+o.id+'"] .oin'); if(e){e.focus();e.scrollIntoView({block:'center'})}}
+function delObj(id){var s=S(); if(s.krs.some(function(k){return k.oid===id})||B.others(curTeam(),id,qv()).length){flash('안에 있는 KR 을 먼저 옮기거나 지워 주세요.');return} s.objs=s.objs.filter(function(x){return x.id!==id}); if(!own()) s.objs.unshift(blankObj()); save(); renderT()}
+function own(){return S().objs.filter(function(o){return o.own}).length}
+function focusK(id){var e=document.querySelector('.tkr[data-k="'+id+'"] .kin'); if(e){e.focus();e.scrollIntoView({block:'center'})}}
+/* KR·이니셔티브를 오브젝티브로 올린다. 줄은 지우지 않고 새 오브젝티브 안의 첫 KR 로 둔다 */
+var UPM='오브젝티브로 올렸습니다. 안의 KR 은 결과 숫자로 고쳐 적으세요.', MXM='오브젝티브는 3개까지입니다.';
+function up(i){var s=S(); if(own()>=MAXO){flash(MXM);return} var k=s.krs[i], o=blankObj(k.t); s.objs.push(o); k.oid=o.id; CUR=o.id; save(); renderT(); focusK(k.id); flash(UPM)}
+function upIni(id){var s=S(), x=s.inis.filter(function(q){return String(q.id)===id})[0]; if(!x) return; if(own()>=MAXO){flash(MXM);return} var p=s.krs.filter(function(q){return q.id===x.kid})[0], o=blankObj(x.t), k={id:kid(),t:x.t,c:'S',v:'',p:x.p||'',links:p?(p.links||[]).slice():[],y:'Q',oid:o.id}; s.objs.push(o); s.krs.push(k); x.kid=k.id; CUR=o.id; closePk(); save(); renderT(); focusK(k.id); flash(UPM)}
+function closePk(){var d=document.getElementById('pk'); if(d) d.remove()}
+function pop(key,el,h){var o=document.getElementById('pk'); if(o){o.remove(); if(o.dataset.c===key) return} var r=el.getBoundingClientRect(), d=document.createElement('div'); d.id='pk'; d.dataset.c=key; d.className='pk'; d.innerHTML=h+'<div style="text-align:right;margin-top:6px"><button class="btn" onclick="closePk()">닫기</button></div>'; d.style.left=Math.min(r.left,innerWidth-270)+'px'; d.style.top=(r.bottom+4)+'px'; document.body.appendChild(d); if(r.bottom+4+d.offsetHeight>innerHeight-8) d.style.top=Math.max(8,r.top-d.offsetHeight-4)+'px'; lang9()}
+function showIni(kidv,el){var a=S().inis.filter(function(x){return x.kid===kidv}), ed=!document.body.classList.contains('ro9'); pop('i'+kidv,el,'<div class="pkh">이니셔티브 <span class="small">담당자가 My Tasks 에서 적습니다</span></div>'+(a.length?a.map(function(x){return '<div class="il"><span data-raw>'+esc(B.tl(x.t))+(x.p?' <i>'+esc(x.p)+'</i>':'')+'</span>'+(ed?'<span class="mini" onclick="upIni(\''+x.id+'\')">오브젝티브로 ↑</span>':'')+'</div>'}).join(''):'<div class="small">아직 없음</div>'))}
+function pickCo(id,el){var o=S().objs.filter(function(x){return x.id===id})[0]; pop('o'+id,el,'<div class="pkh">같이 책임질 팀 <span class="small">그 팀 카드에도 이 오브젝티브가 보입니다</span></div>'+TEAMS.filter(function(x){return x!==curTeam()}).map(function(x){return '<label data-raw><input type="checkbox" '+(o.co.indexOf(x)>=0?'checked':'')+' data-t="'+esc(x)+'" onchange="setCo(\''+id+'\',this.dataset.t,this.checked)"> '+esc(x)+'</label>'}).join(''))}
+function setCo(id,x,on){var o=S().objs.filter(function(q){return q.id===id})[0]; if(!o) return; o.co=o.co.filter(function(y){return y!==x}); if(on) o.co.push(x); save(); renderT()}
+async function setOk(on){ if(on&&!S().objs.some(function(o){return o.own&&o.t.trim()})){flash('오브젝티브를 먼저 적어 주세요.');return} await tcSave(); await B.setOk(curTeam(),qv(),on); DB={};BASE={}; renderT() }
 function renderT(){
- var s=S();
- document.getElementById('tobj').value=s.o||'';
- function lab(i){var k=s.krs[i]; var y=(k.y||'Q'); var n=s.krs.slice(0,i+1).filter(function(x){return (x.y||'Q')===y}).length; return (y==='Y'?'연간':'분기')+' KR'+n;}
- function one(k,i){
+ var s=S(), q=qv(); cur();
+ function lab(k){var a=s.krs.filter(function(x){return x.oid===k.oid&&(x.y||'Q')===(k.y||'Q')}); return ((k.y||'Q')==='Y'?'연간':'분기')+' KR'+(a.indexOf(k)+1)}
+ function one(k){ var i=s.krs.indexOf(k), n=s.inis.filter(function(x){return x.kid===k.id}).length;
   var links=(k.links||[]).map(function(l){return '<span class="chip" title="눌러서 연결 빼기" onclick="unlink('+i+',\''+l+'\')">'+l+'</span>'}).join('');
-  return '<div class="tkr" ondragover="event.preventDefault();this.classList.add(\'drop\')" ondragleave="this.classList.remove(\'drop\')" ondrop="dropLink(event,'+i+')">'
-   +'<span class="del" title="이 KR 지우기" onclick="delKR('+i+')">✕</span>'
-   +'<div class="row"><span class="n">'+lab(i)+'</span><input class="kin" value="'+esc(k.t)+'" placeholder="결과로 쓰기 (예: 물량 기반 검토 현장 0 → 3곳)" oninput="S().krs['+i+'].t=this.value;save()"></div>'
-   +'<div class="row"><span class="tog" onclick="tog('+i+')"><span class="c'+(k.c==='C'?' on':'')+'">확약</span><span class="s'+(k.c==='S'?' on':'')+'">도전</span></span>'
-   +'목표 <input style="width:90px" value="'+esc(k.v)+'" oninput="S().krs['+i+'].v=this.value;save()" placeholder="예: 3곳">'
-   +'책임자 <input style="width:110px" value="'+esc(k.p)+'" oninput="S().krs['+i+'].p=this.value;save()" placeholder="1명"></div>'
-   +'<div class="row links">↳ 전사 KR '+(links||'<span class="none">연결 없음</span>')
-   +' <select onchange="if(this.value){link('+i+',this.value)}"><option value="">+ 연결</option>'+Object.keys(KR).map(function(c){return '<option data-raw value="'+c+'">'+c+' '+esc(B.tl(KR[c].t).slice(0,30))+'</option>'}).join('')+'</select></div>'
-   +'<div class="row links">↳ 개인 '+(function(){var c=pplOf(k.id), n=Object.keys(c); return n.length?n.map(function(x){return '<span class="pc" title="이니셔티브 '+c[x]+'건">'+esc(x)+(c[x]>1?' '+c[x]:'')+'</span>'}).join(''):'<span class="none">아직 없음</span>'})()
-   +' <span class="mini" title="이 KR 아래에 이니셔티브 한 줄 추가" onclick="addIni(\''+k.id+'\')">+ 이니셔티브</span><span class="mini pick" title="여러 사람에게 한 번에 초안 넣기" onclick="pickP(\''+k.id+'\',this)">담당 지정</span></div></div>';
- }
- var yi=[],qi=[]; s.krs.forEach(function(k,i){((k.y||'Q')==='Y'?yi:qi).push(i)});
- document.getElementById('tykrs').innerHTML=yi.map(function(i){return one(s.krs[i],i)}).join('') || '<div class="small">왼쪽 전사 「연간 KR」의 「+ 팀 KR」을 누르면 여기로 들어옵니다.</div>';
- document.getElementById('tkrs').innerHTML=qi.map(function(i){return one(s.krs[i],i)}).join('') || '<div class="small">왼쪽 전사 「분기 KR」의 「+ 팀 KR」을 누르면 여기로 들어옵니다.</div>';
- var w=[]; var nq=s.krs.filter(function(k){return (k.y||'Q')==='Q'}).length; if(nq>4) w.push('분기 KR 이 '+nq+'개 — 3개 안팎으로 줄이면 집중이 됩니다.'); var ny=s.krs.length-nq; if(ny>2) w.push('연간 KR 이 '+ny+'개 — 한두 개만 연간으로 두는 걸 권합니다.');
- s.krs.forEach(function(k,i){ if(!k.p) w.push(lab(i)+' 책임자가 비었습니다.'); });
- document.getElementById('warn').innerHTML=w.length?'<div class="warn">'+w.map(esc).join('<br>')+'</div>':'';
- var opts=s.krs.map(function(k,i){return lab(i)});
- document.getElementById('inis').innerHTML=s.inis.map(function(x,i){
-  return '<div class="ini"><span class="small">'+(i+1)+'</span><input value="'+esc(x.t)+'" oninput="S().inis['+i+'].t=this.value;save()" placeholder="무엇을">'
-   +'<input value="'+esc(x.p)+'" oninput="S().inis['+i+'].p=this.value;save()" onchange="renderT()" placeholder="담당" list="mlist">'
-   +'<select onchange="S().inis['+i+'].kid=this.value;save();renderT()"><option value="">—</option>'+s.krs.map(function(k,j){return '<option value="'+k.id+'"'+(x.kid===k.id?' selected':'')+'>'+opts[j]+'</option>'}).join('')+'</select>'
-   +'<input type="date" value="'+esc(x.d)+'" onchange="S().inis['+i+'].d=this.value;save()"><span class="x" onclick="S().inis.splice('+i+',1);save();renderT()">✕</span></div>';
- }).join('');
- document.getElementById('mlist').innerHTML=members(curTeam()).map(function(n){return '<option value="'+esc(n)+'">'}).join('');
+  return '<div class="tkr '+(k.y||'Q')+'" data-k="'+k.id+'" draggable="true" ondragstart="drag(event,\''+k.id+'\')" ondragover="over(event,this)" ondragleave="this.classList.remove(\'drop\')" ondrop="dropK(event,this,'+i+',\''+k.oid+'\')">'
+   +'<div class="r1"><span class="grip" title="끌어서 다른 오브젝티브로 옮기기">⠿</span><span class="n">'+lab(k)+'</span><input class="kin" value="'+esc(k.t)+'" placeholder="결과로 쓰기 (예: 물량 기반 검토 현장 0 → 3곳)" oninput="S().krs['+i+'].t=this.value;save()"><span class="del" title="이 KR 지우기" onclick="delKR('+i+')">✕</span></div>'
+   +'<div class="r2"><span class="tog" onclick="tog('+i+')"><span class="c'+(k.c==='C'?' on':'')+'">확약</span><span class="s'+(k.c==='S'?' on':'')+'">도전</span></span>'
+   +'<label>목표 <input class="'+(k.v?'':'mt')+'" style="width:84px" value="'+esc(k.v)+'" oninput="S().krs['+i+'].v=this.value;save()" placeholder="예: 3곳"></label>'
+   +'<label>책임자 <input class="'+(k.p?'':'mt')+'" style="width:100px" list="mlist" value="'+esc(k.p)+'" oninput="S().krs['+i+'].p=this.value;save()" placeholder="1명"></label>'
+   +'<span class="links">'+links+'<select class="ls" title="전사 KR 연결" onchange="if(this.value){link('+i+',this.value)}"><option value="">+ 연결</option>'+Object.keys(KR).map(function(c){return '<option data-raw value="'+c+'">'+c+' '+esc(B.tl(KR[c].t).slice(0,30))+'</option>'}).join('')+'</select></span>'
+   +(own()+s.objs.length>1&&s.objs.length>1?'<select class="mv" title="다른 오브젝티브로 옮기기" onchange="if(this.value) moveK(\''+k.id+'\',this.value)"><option value="">옮기기</option>'+s.objs.map(function(o,j){return o.id===k.oid?'':'<option data-raw value="'+o.id+'">→ O'+(j+1)+' '+esc(B.tl(o.t).slice(0,24))+'</option>'}).join('')+'</select>':'')
+   +'<span class="sp"></span><span class="ic" onclick="showIni(\''+k.id+'\',this)">이니셔티브 '+n+'</span><span class="mini upb" title="이 KR 이 커졌으면 새 오브젝티브로 올립니다" onclick="up('+i+')">오브젝티브로 ↑</span></div></div>' }
+ document.getElementById('objs').innerHTML=s.objs.map(function(o,j){
+  var ks=s.krs.filter(function(k){return k.oid===o.id}), y=ks.filter(function(k){return (k.y||'Q')==='Y'}), z=ks.filter(function(k){return (k.y||'Q')==='Q'}), ot=B.others(curTeam(),o.id,q), sh=SHUT[o.id];
+  return '<section class="obj'+(o.id===CUR?' cur':'')+(o.own?'':' ext')+'" data-o="'+o.id+'" onmousedown="setCur(\''+o.id+'\')" ondragover="over(event,this)" ondragleave="this.classList.remove(\'drop\')" ondrop="dropO(event,this,\''+o.id+'\')">'
+   +'<div class="obh"><span class="car" onclick="SHUT[\''+o.id+'\']=!SHUT[\''+o.id+'\'];renderT()">'+(sh?'▸':'▾')+'</span><span class="lvb">O'+(j+1)+'</span><input class="oin"'+(o.own?'':' data-ext')+' value="'+esc(o.t)+'" placeholder="한 문장으로, 방향만. 숫자는 아래 KR 에 (예: AI로 적산이 빠르고 정확해진다)" oninput="S().objs['+j+'].t=this.value;save()"><span class="kc">KR '+(ks.length+ot.length)+'</span>'+(o.own?'<span class="del" title="이 오브젝티브 지우기" onclick="delObj(\''+o.id+'\')">✕</span>':'')+'</div>'
+   +'<div class="cot">'+(o.own?(o.co.length?'공동: '+o.co.map(function(x){return '<b data-raw>'+esc(x)+'</b>'}).join(' '):'')+' <span class="mini" onclick="pickCo(\''+o.id+'\',this)">+ 공동 팀</span>':'<b data-raw>'+esc(o.by)+'</b> <span>팀이 주관하는 공동 오브젝티브입니다. 우리 팀이 맡을 KR 만 적으면 됩니다.</span>')+'</div>'
+   +(sh?'':y.map(one).join('')+z.map(one).join('')+(ks.length?'':'<div class="emp">아직 KR 이 없습니다. 왼쪽 전사 KR 을 누르거나 아래에서 직접 추가하세요.</div>')
+    +(ot.length?'<div class="oth">'+ot.map(function(k){return '<div><b data-raw>'+esc(k.team)+'</b><span data-raw>'+esc(B.tl(k.label))+'</span><em data-raw>'+esc(B.tv(k.tv)||'')+'</em></div>'}).join('')+'</div>':'')
+    +'<div class="ak"><button class="btn" onclick="addKR(\'Y\',\''+o.id+'\')">+ 연간 KR</button><button class="btn" onclick="addKR(\'Q\',\''+o.id+'\')">+ 분기 KR</button></div>')+'</section>' }).join('');
+ document.getElementById('addo').style.display=own()<MAXO?'':'none';
+ var n=s.krs.length, e=s.krs.filter(function(k){return !k.v||!k.p}).length;
+ document.getElementById('okb').innerHTML='<div class="okb'+(s.ok?' done':'')+'"><span class="kn'+(n>MAXK?' over':'')+'">KR '+n+' / '+MAXK+'</span><span class="small">'+(n>MAXK?'7개를 넘었습니다. 줄이거나 이니셔티브로 내려 보세요.':e?'목표나 책임자가 빈 KR '+e:'')+'</span><span class="sp"></span>'
+  +(s.ok?'<b>합의 완료</b> <span class="small" data-raw>'+esc(s.ok.by)+' · '+esc(s.ok.t)+'</span>'+(B.admin()?'<button class="btn okx" onclick="setOk(false)">합의 풀기</button>':''):(B.admin()?'<button class="btn pri okx" onclick="setOk(true)">합의 완료</button>':'<span class="small">합의 전</span>'))+'</div>';
+ document.getElementById('mlist').innerHTML=members(curTeam()).map(function(x){return '<option value="'+esc(x)+'">'}).join('');
  renderCo(); stat();
 }
-function stat(){var s=S(), d=BUSY||Object.keys(DIRTY).length; document.getElementById('stat').textContent='KR '+s.krs.length+' · '+LX('실행')+' '+s.inis.length+' · '+(d?LX('저장 중…'):LX('저장됨'))}
-function draftOf(c){return {id:kid(),t:KR[c].t,c:KR[c].c,v:KR[c].v,p:'',links:[c],auto:KR[c].t,y:KR[c].y}}
-function fromCo(c){var s=S(); s.krs.push(draftOf(c)); save(); renderT();
- var ins=document.querySelectorAll('.kin'); var el=ins[ins.length-1]; if(el){el.focus(); el.scrollIntoView({block:'center'})}}
+function stat(){var d=BUSY||Object.keys(DIRTY).length; document.getElementById('stat').textContent=d?LX('저장 중…'):LX('저장됨')}
+function draftOf(c,oid){return {id:kid(),t:KR[c].t,c:KR[c].c,v:KR[c].v,p:'',links:[c],auto:KR[c].t,y:KR[c].y,oid:oid||cur()}}
+function fromCo(c){ if(document.body.classList.contains('ro9')) return; var k=draftOf(c); S().krs.push(k); SHUT[k.oid]=0; save(); renderT(); focusK(k.id) }
 function pick(c,el){
  var old=document.getElementById('pk'); if(old){old.remove(); if(old.dataset.c===c) return;}
  var have=teamsOf(c), r=el.getBoundingClientRect();
@@ -8640,42 +8680,19 @@ function pick(c,el){
 }
 function assign(c,t,on){
  var s=S(t);
- if(on){ if(!s.krs.some(function(k){return (k.links||[]).indexOf(c)>=0})) s.krs.push(draftOf(c)); }
+ if(on){ if(!s.krs.some(function(k){return (k.links||[]).indexOf(c)>=0})) s.krs.push(draftOf(c,s.objs[0].id)); }
  else { s.krs=s.krs.filter(function(k){ var only=(k.links||[]).length===1&&k.links[0]===c; if(only&&k.t===k.auto&&!k.p) return false; if((k.links||[]).indexOf(c)>=0) k.links=k.links.filter(function(x){return x!==c}); return true; }); }
  save(false,t); renderT();
 }
-function addKR(y){S().krs.push({id:kid(),t:'',c:(y==='Y'?'C':'S'),v:'',p:'',links:[],y:y||'Q'}); save(); renderT()}
+function addKR(y,oid){var k={id:kid(),t:'',c:(y==='Y'?'C':'S'),v:'',p:'',links:[],y:y||'Q',oid:oid||cur()}; S().krs.push(k); CUR=k.oid; save(); renderT(); focusK(k.id)}
 function delKR(i){var s=S(), id=s.krs[i].id; s.krs.splice(i,1); s.inis.forEach(function(x){if(x.kid===id) x.kid=''}); save(); renderT()}
-function moveY(i){var k=S().krs[i]; k.y=((k.y||'Q')==='Y'?'Q':'Y'); save(); renderT()}
 function tog(i){var k=S().krs[i]; k.c=(k.c==='C'?'S':'C'); save(); renderT()}
 function link(i,c){var k=S().krs[i]; k.links=k.links||[]; if(k.links.indexOf(c)<0) k.links.push(c); save(); renderT()}
 function unlink(i,c){var k=S().krs[i]; k.links=(k.links||[]).filter(function(x){return x!==c}); save(); renderT()}
-function dropLink(e,i){e.preventDefault(); var c=e.dataTransfer.getData('text'); if(KR[c]) link(i,c)}
-function addIni(kidv){var s=S(), k=s.krs.filter(function(q){return q.id===kidv})[0]; s.inis.push({t:'',p:(k?names(k.p)[0]||'':''),kid:kidv||'',d:''}); save(); renderT(); if(kidv){var r=document.querySelectorAll('#inis .ini'); var el=r[r.length-1]&&r[r.length-1].querySelector('input'); if(el){el.focus(); el.scrollIntoView({block:'center'})}}}
-function pickP(kidv,el){
- var old=document.getElementById('pk'); if(old){old.remove(); if(old.dataset.c===kidv) return;}
- var s=S(), k=s.krs.filter(function(q){return q.id===kidv})[0]; if(!k) return; var have=pplOf(kidv), r=el.getBoundingClientRect();
- var d=document.createElement('div'); d.id='pk'; d.dataset.c=kidv; d.className='pk';
- d.style.left=Math.min(r.left, window.innerWidth-270)+'px'; d.style.top=(r.bottom+4)+'px';
- var ms=members(curTeam());
- d.innerHTML='<div class="pkh">이 KR 을 받을 사람 <span class="small">(체크 = 그 사람 이니셔티브에 초안 한 줄)</span></div>'+(ms.length?ms.map(function(n,j){return '<label><input type="checkbox" '+(have[n]?'checked':'')+' data-n="'+esc(n)+'" onchange="assignP(\''+kidv+'\',this.dataset.n,this.checked)"> '+esc(n)+'</label>'}).join(''):'<div class="small">이 팀에 등록된 이름이 없습니다. 아래에 적어 넣으세요.</div>')
-  +'<div style="display:flex;gap:4px;margin-top:6px"><input id="pkn" placeholder="이름 추가" style="flex:1;font:inherit;padding:3px 6px;border:1px solid #B8C2D3;border-radius:5px" onkeydown="if(event.key===\'Enter\')addP(\''+kidv+'\')"><button class="btn" onclick="addP(\''+kidv+'\')">추가</button></div>'
-  +'<div style="text-align:right;margin-top:6px"><button class="btn" onclick="document.getElementById(\'pk\').remove()">닫기</button></div>';
- document.body.appendChild(d);
- var h=d.offsetHeight; if(r.bottom+4+h>window.innerHeight-8){ d.style.top=Math.max(8,r.top-h-4)+'px'; }
-}
-function addP(kidv){var el=document.getElementById('pkn'), n=(el.value||'').trim(); if(!n) return; var x=curTeam(); XP[x]=XP[x]||[]; if(XP[x].indexOf(n)<0) XP[x].push(n); assignP(kidv,n,true,true)}
-function assignP(kidv,n,on,reopen){
- var s=S(), k=s.krs.filter(function(q){return q.id===kidv})[0]; if(!k) return;
- if(on){ if(!s.inis.some(function(x){return x.kid===kidv&&names(x.p).indexOf(n)>=0})) s.inis.push({t:k.t,p:n,kid:kidv,d:'',auto:k.t}); }
- else { s.inis=s.inis.filter(function(x){ if(x.kid!==kidv||names(x.p).indexOf(n)<0) return true; if(x.t===x.auto&&!x.done&&names(x.p).length===1) return false; if(names(x.p).length>1){x.p=names(x.p).filter(function(y){return y!==n}).join(', '); return true} x.kid=''; return true; }); }
- save(); var pk=document.getElementById('pk'); var anchor=null; renderT();
- if(reopen){ if(pk) pk.remove(); var b=[].filter.call(document.querySelectorAll('.mini.pick'),function(e){return e.getAttribute('onclick').indexOf(kidv)>=0})[0]; if(b) pickP(kidv,b); }
-}
 var sel=document.getElementById('team'); sel.innerHTML=TEAMS.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');
 document.getElementById('qtr').value=B.qtr(); if(B.mine()) sel.value=B.mine();
 sel.onchange=function(){tcSave();renderT()}; document.getElementById('qtr').onchange=function(){tcSave();renderT()};
-var D9={"전사 OKR 2027": ["Company OKR 2027", "OKR công ty 2027"], "— 「+ 팀 KR」= 지금 고른 팀에 이 KR 문장·목표를 초안으로 추가 · 「팀 지정」= 여러 팀에 한 번에 초안 · 오른쪽 KR 칸으로 끌어다 놓으면 연결만 더함": ["— “+ Team KR” copies this KR into the selected team as a draft · drag a KR onto a box on the right to link it", "— “+ KR nhóm” chép KR này vào nhóm đang chọn làm bản nháp · kéo KR thả vào ô bên phải để liên kết"], "분기 KR — 이번 분기 회사 집중": ["Quarterly KR — company focus this quarter", "KR quý — trọng tâm công ty quý này"], "우리 팀 Objective (이번 분기)": ["Our team objective", "Mục tiêu của nhóm"], "우리 팀 Objective": ["Our team objective", "Mục tiêu của nhóm"], "한 문장, 방향. 숫자는 아래 KR 에.": ["One sentence, the direction. Numbers go in the KRs below.", "Một câu, nêu hướng đi. Con số ghi ở KR bên dưới."], "예: 원가를 물량으로 촘촘하게 지킨다": ["e.g. Keep cost under control by quantity", "VD: Kiểm soát chi phí chặt theo khối lượng"], "우리 팀 연간 KR": ["Our annual KRs", "KR năm của nhóm"], "우리 팀 분기 KR": ["Our quarterly KRs", "KR quý của nhóm"], "— 한두 개 · 1년 내내 책임지는 숫자(전사 연간 KR 의 우리 몫)": ["— one or two · numbers we own all year (our share of the company annual KR)", "— một hai mục · con số nhóm chịu trách nhiệm cả năm"], "— 이번 분기 집중 · 3개 안팎 · 책임자 1명": ["— focus this quarter · about 3 · one owner each", "— trọng tâm quý này · khoảng 3 mục · mỗi mục 1 người phụ trách"], "+ 연간 KR 직접 추가": ["+ Add an annual KR", "+ Thêm KR năm"], "+ 분기 KR 직접 추가": ["+ Add a quarterly KR", "+ Thêm KR quý"], "왼쪽 전사 「연간 KR」의 「+ 팀 KR」을 누르면 여기로 들어옵니다.": ["Press “+ Team KR” on a company annual KR at left to add it here.", "Bấm “+ KR nhóm” ở KR năm bên trái để thêm vào đây."], "왼쪽 전사 「분기 KR」의 「+ 팀 KR」을 누르면 여기로 들어옵니다.": ["Press “+ Team KR” on a company quarterly KR at left to add it here.", "Bấm “+ KR nhóm” ở KR quý bên trái để thêm vào đây."], "연간 KR": ["Annual KR ", "KR năm "], "분기 KR": ["Quarterly KR ", "KR quý "], "전사 KR": ["Company KR", "KR công ty"], "+ 팀 KR": ["+ Team KR", "+ KR nhóm"], "팀 지정": ["Assign teams", "Chọn nhóm"], "담당 지정": ["Assign people", "Giao người"], "+ 이니셔티브": ["+ Initiative", "+ Sáng kiến"], "이 KR 아래에 이니셔티브 한 줄 추가": ["Add an initiative under this KR", "Thêm một sáng kiến dưới KR này"], "여러 사람에게 한 번에 초안 넣기": ["Assign to several people at once", "Giao cho nhiều người cùng lúc"], "여러 팀에 한 번에 초안 넣기": ["Add to several teams at once", "Thêm vào nhiều nhóm cùng lúc"], "이 KR 을 받을 사람": ["Who takes this KR", "Ai nhận KR này"], "(체크 = 그 사람 이니셔티브에 초안 한 줄)": ["(tick = one draft initiative for that person)", "(chọn = tạo 1 sáng kiến nháp cho người đó)"], " 을 받을 팀": [" — teams", " — các nhóm"], "(체크 = 그 팀 카드에 초안 KR)": ["(tick = draft KR in that team card)", "(chọn = tạo KR nháp cho nhóm đó)"], "이 팀에 등록된 이름이 없습니다. 아래에 적어 넣으세요.": ["No names for this team yet. Type one below.", "Nhóm chưa có tên ai. Hãy nhập bên dưới."], "이름 추가": ["Add a name", "Thêm tên"], "확약": ["Commit", "Cam kết"], "도전": ["Stretch", "Thách thức"], "책임자가 비었습니다.": ["has no owner.", "chưa có người phụ trách."], "책임자": ["Owner", "Phụ trách"], "목표 ": ["Target ", "Chỉ tiêu "], "결과로 쓰기 (예: 물량 기반 검토 현장 0 → 3곳)": ["Write it as a result (e.g. sites reviewed by quantity 0 → 3)", "Viết dưới dạng kết quả (VD: số công trường kiểm tra theo khối lượng 0 → 3)"], "예: 3곳": ["e.g. 3", "VD: 3"], "1명": ["1 person", "1 người"], "연결 없음": ["not linked", "chưa liên kết"], "+ 연결": ["+ Link", "+ Liên kết"], "눌러서 연결 빼기": ["Click to unlink", "Bấm để bỏ liên kết"], "이 KR 지우기": ["Delete this KR", "Xóa KR này"], "아직 없음": ["none yet", "chưa có"], "↳ 개인": ["↳ People", "↳ Cá nhân"], "이니셔티브 ": ["Initiatives ", "Sáng kiến "], "실행 (Plan & Review)": ["Plan & Review", "Kế hoạch & Rà soát"], "— 담당을 적은 줄은 그 사람의 「My Tasks」 화면에 이니셔티브로 나옵니다": ["— lines with a person show up in that person’s My Tasks", "— dòng có tên người sẽ hiện trong My Tasks của người đó"], "+ 실행 추가": ["+ Add a line", "+ Thêm dòng"], "어느 KR": ["Which KR", "KR nào"], "담당": ["Person", "Phụ trách"], "기한": ["Due", "Hạn"], "무엇을": ["What", "Việc gì"], "실행": ["Plan", "Kế hoạch"], "개 — 3개 안팎으로 줄이면 집중이 됩니다.": [" — around 3 keeps the focus.", " — nên khoảng 3 để tập trung."], "개 — 한두 개만 연간으로 두는 걸 권합니다.": [" — we suggest only one or two annual KRs.", " — nên chỉ để một hai KR năm."], " 이 ": [": ", ": "], "저장 중…": ["Saving…", "Đang lưu…"], "저장됨": ["Saved", "Đã lưu"], "저장": ["Save", "Lưu"], "닫기": ["Close", "Đóng"], "추가": ["Add", "Thêm"], "분기": ["Quarter", "Quý"], "팀": ["Team", "Nhóm"]};
+var D9={"전사 OKR 2027": ["Company OKR 2027", "OKR công ty 2027"], "— 「+ 팀 KR」= 지금 고른 팀에 이 KR 문장·목표를 초안으로 추가 · 「팀 지정」= 여러 팀에 한 번에 초안 · 오른쪽 KR 칸으로 끌어다 놓으면 연결만 더함": ["— “+ Team KR” copies this KR into the selected team as a draft · drag a KR onto a box on the right to link it", "— “+ KR nhóm” chép KR này vào nhóm đang chọn làm bản nháp · kéo KR thả vào ô bên phải để liên kết"], "분기 KR — 이번 분기 회사 집중": ["Quarterly KR — company focus this quarter", "KR quý — trọng tâm công ty quý này"], "우리 팀 Objective (이번 분기)": ["Our team objective", "Mục tiêu của nhóm"], "우리 팀 Objective": ["Our team objective", "Mục tiêu của nhóm"], "한 문장, 방향. 숫자는 아래 KR 에.": ["One sentence, the direction. Numbers go in the KRs below.", "Một câu, nêu hướng đi. Con số ghi ở KR bên dưới."], "예: 원가를 물량으로 촘촘하게 지킨다": ["e.g. Keep cost under control by quantity", "VD: Kiểm soát chi phí chặt theo khối lượng"], "우리 팀 연간 KR": ["Our annual KRs", "KR năm của nhóm"], "우리 팀 분기 KR": ["Our quarterly KRs", "KR quý của nhóm"], "— 한두 개 · 1년 내내 책임지는 숫자(전사 연간 KR 의 우리 몫)": ["— one or two · numbers we own all year (our share of the company annual KR)", "— một hai mục · con số nhóm chịu trách nhiệm cả năm"], "— 이번 분기 집중 · 3개 안팎 · 책임자 1명": ["— focus this quarter · about 3 · one owner each", "— trọng tâm quý này · khoảng 3 mục · mỗi mục 1 người phụ trách"], "+ 연간 KR 직접 추가": ["+ Add an annual KR", "+ Thêm KR năm"], "+ 분기 KR 직접 추가": ["+ Add a quarterly KR", "+ Thêm KR quý"], "왼쪽 전사 「연간 KR」의 「+ 팀 KR」을 누르면 여기로 들어옵니다.": ["Press “+ Team KR” on a company annual KR at left to add it here.", "Bấm “+ KR nhóm” ở KR năm bên trái để thêm vào đây."], "왼쪽 전사 「분기 KR」의 「+ 팀 KR」을 누르면 여기로 들어옵니다.": ["Press “+ Team KR” on a company quarterly KR at left to add it here.", "Bấm “+ KR nhóm” ở KR quý bên trái để thêm vào đây."], "연간 KR": ["Annual KR ", "KR năm "], "분기 KR": ["Quarterly KR ", "KR quý "], "전사 KR": ["Company KR", "KR công ty"], "+ 팀 KR": ["+ Team KR", "+ KR nhóm"], "팀 지정": ["Assign teams", "Chọn nhóm"], "담당 지정": ["Assign people", "Giao người"], "+ 이니셔티브": ["+ Initiative", "+ Sáng kiến"], "이 KR 아래에 이니셔티브 한 줄 추가": ["Add an initiative under this KR", "Thêm một sáng kiến dưới KR này"], "여러 사람에게 한 번에 초안 넣기": ["Assign to several people at once", "Giao cho nhiều người cùng lúc"], "여러 팀에 한 번에 초안 넣기": ["Add to several teams at once", "Thêm vào nhiều nhóm cùng lúc"], "이 KR 을 받을 사람": ["Who takes this KR", "Ai nhận KR này"], "(체크 = 그 사람 이니셔티브에 초안 한 줄)": ["(tick = one draft initiative for that person)", "(chọn = tạo 1 sáng kiến nháp cho người đó)"], " 을 받을 팀": [" — teams", " — các nhóm"], "(체크 = 그 팀 카드에 초안 KR)": ["(tick = draft KR in that team card)", "(chọn = tạo KR nháp cho nhóm đó)"], "이 팀에 등록된 이름이 없습니다. 아래에 적어 넣으세요.": ["No names for this team yet. Type one below.", "Nhóm chưa có tên ai. Hãy nhập bên dưới."], "이름 추가": ["Add a name", "Thêm tên"], "확약": ["Commit", "Cam kết"], "도전": ["Stretch", "Thách thức"], "책임자가 비었습니다.": ["has no owner.", "chưa có người phụ trách."], "책임자": ["Owner", "Phụ trách"], "목표 ": ["Target ", "Chỉ tiêu "], "결과로 쓰기 (예: 물량 기반 검토 현장 0 → 3곳)": ["Write it as a result (e.g. sites reviewed by quantity 0 → 3)", "Viết dưới dạng kết quả (VD: số công trường kiểm tra theo khối lượng 0 → 3)"], "예: 3곳": ["e.g. 3", "VD: 3"], "1명": ["1 person", "1 người"], "연결 없음": ["not linked", "chưa liên kết"], "+ 연결": ["+ Link", "+ Liên kết"], "눌러서 연결 빼기": ["Click to unlink", "Bấm để bỏ liên kết"], "이 KR 지우기": ["Delete this KR", "Xóa KR này"], "아직 없음": ["none yet", "chưa có"], "↳ 개인": ["↳ People", "↳ Cá nhân"], "이니셔티브 ": ["Initiatives ", "Sáng kiến "], "실행 (Plan & Review)": ["Plan & Review", "Kế hoạch & Rà soát"], "— 담당을 적은 줄은 그 사람의 「My Tasks」 화면에 이니셔티브로 나옵니다": ["— lines with a person show up in that person’s My Tasks", "— dòng có tên người sẽ hiện trong My Tasks của người đó"], "+ 실행 추가": ["+ Add a line", "+ Thêm dòng"], "어느 KR": ["Which KR", "KR nào"], "담당": ["Person", "Phụ trách"], "기한": ["Due", "Hạn"], "무엇을": ["What", "Việc gì"], "실행": ["Plan", "Kế hoạch"], "개 — 3개 안팎으로 줄이면 집중이 됩니다.": [" — around 3 keeps the focus.", " — nên khoảng 3 để tập trung."], "개 — 한두 개만 연간으로 두는 걸 권합니다.": [" — we suggest only one or two annual KRs.", " — nên chỉ để một hai KR năm."], " 이 ": [": ", ": "], "저장 중…": ["Saving…", "Đang lưu…"], "저장됨": ["Saved", "Đã lưu"], "저장": ["Save", "Lưu"], "닫기": ["Close", "Đóng"], "추가": ["Add", "Thêm"], "분기": ["Quarter", "Quý"], "팀": ["Team", "Nhóm"], "— 누르면 오른쪽에서 고른 오브젝티브 안에 KR 로 들어갑니다 · 오른쪽 KR 줄로 끌어다 놓으면 연결만 더합니다": ["— click a KR to add it to the selected objective · drag it onto a KR on the right to link only", "— bấm KR để thêm vào mục tiêu đang chọn · kéo thả vào KR bên phải để chỉ liên kết"], "+ 오브젝티브": ["+ Objective", "+ Mục tiêu"], "오브젝티브로 ↑": ["Make objective ↑", "Thành mục tiêu ↑"], "+ 공동 팀": ["+ Shared team", "+ Nhóm cùng phụ trách"], "공동: ": ["Shared with: ", "Cùng phụ trách: "], "팀이 주관하는 공동 오브젝티브입니다. 우리 팀이 맡을 KR 만 적으면 됩니다.": ["leads this shared objective. Add only the KRs your team owns.", "chủ trì mục tiêu chung này. Chỉ cần ghi KR mà nhóm mình phụ trách."], "같이 책임질 팀": ["Teams sharing this objective", "Nhóm cùng phụ trách"], "그 팀 카드에도 이 오브젝티브가 보입니다": ["it also appears on their team card", "mục tiêu cũng hiện ở thẻ của nhóm đó"], "아직 KR 이 없습니다. 왼쪽 전사 KR 을 누르거나 아래에서 직접 추가하세요.": ["No KR yet. Click a company KR on the left or add one below.", "Chưa có KR. Bấm KR công ty bên trái hoặc thêm bên dưới."], "합의 완료": ["Agreed", "Đã thống nhất"], "합의 풀기": ["Reopen", "Mở lại"], "합의 전": ["Not agreed yet", "Chưa thống nhất"], "7개를 넘었습니다. 줄이거나 이니셔티브로 내려 보세요.": ["More than 7. Cut some or turn them into initiatives.", "Quá 7 KR. Hãy giảm bớt hoặc chuyển thành sáng kiến."], "목표나 책임자가 빈 KR ": ["KRs missing a target or owner: ", "KR thiếu chỉ tiêu hoặc người phụ trách: "], "안에 있는 KR 을 먼저 옮기거나 지워 주세요.": ["Move or delete its KRs first.", "Hãy chuyển hoặc xóa các KR bên trong trước."], "오브젝티브는 3개까지입니다.": ["Up to 3 objectives.", "Tối đa 3 mục tiêu."], "오브젝티브로 올렸습니다. 안의 KR 은 결과 숫자로 고쳐 적으세요.": ["Made into an objective. Rewrite the KR inside as a measurable result.", "Đã thành mục tiêu. Hãy viết lại KR bên trong thành kết quả đo được."], "오브젝티브를 먼저 적어 주세요.": ["Write an objective first.", "Hãy ghi mục tiêu trước."], "담당자가 My Tasks 에서 적습니다": ["written by the owner in My Tasks", "người phụ trách ghi trong My Tasks"], "한 문장으로, 방향만. 숫자는 아래 KR 에 (예: AI로 적산이 빠르고 정확해진다)": ["One sentence, direction only. Numbers go in the KRs", "Một câu, chỉ nêu hướng. Con số ghi ở KR"], "끌어서 다른 오브젝티브로 옮기기": ["Drag to another objective", "Kéo sang mục tiêu khác"], "다른 오브젝티브로 옮기기": ["Move to another objective", "Chuyển sang mục tiêu khác"], "옮기기": ["Move", "Chuyển"], "이 KR 이 커졌으면 새 오브젝티브로 올립니다": ["Turn this KR into a new objective", "Chuyển KR này thành mục tiêu mới"], "이 오브젝티브 지우기": ["Delete this objective", "Xóa mục tiêu này"], "전사 KR 연결": ["Link a company KR", "Liên kết KR công ty"], "+ 연간 KR": ["+ Annual KR", "+ KR năm"], "+ 분기 KR": ["+ Quarterly KR", "+ KR quý"]};
 function LX(k){var l=B.lang(); return l==='ko'?k:((D9[k]||[k,k])[l==='vi'?1:0])}
 function lang9(){ var l=B.lang(); document.documentElement.lang=l;
  [].forEach.call(document.querySelectorAll('[data-k9]'),function(e){e.textContent=LX(e.dataset.k9)});
@@ -8684,9 +8701,9 @@ function lang9(){ var l=B.lang(); document.documentElement.lang=l;
  /* 처음 본 한국어를 기억해 두고 늘 거기서 옮긴다 — 언어를 여러 번 바꿔도 앞 언어가 안 남게 */
  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,skip={SCRIPT:1,STYLE:1}; while(n=w.nextNode()){ var p=n.parentNode; if(skip[p.tagName]||p.closest('[data-raw]')) continue; if(n.__v!==n.nodeValue) n.__k=n.nodeValue; if(!/[가-힣]/.test(n.__k||'')) continue; var v=f(n.__k); if(v!==n.nodeValue) n.nodeValue=v; n.__v=v }
  [].forEach.call(document.querySelectorAll('[placeholder],[title]'),function(e){ ['placeholder','title'].forEach(function(a){ var x=e.getAttribute(a); if(!x) return; e.__k=e.__k||{}; e.__v=e.__v||{}; if(e.__v[a]!==x) e.__k[a]=x; var v=f(e.__k[a]); if(v!==x) e.setAttribute(a,v); e.__v[a]=v }) }) }
-var _rt9=renderT; renderT=function(){ _rt9(); var ed=B.canEdit(curTeam()), R=document.querySelector('.right'); document.body.classList.toggle('ro9',!ed); document.body.classList.toggle('np9',!B.priv());
- [].forEach.call(R.querySelectorAll('input,select,button'),function(e){e.disabled=!ed}); lang9() };
-var _pk9=pick; pick=function(){_pk9.apply(this,arguments);lang9()}; var _pp9=pickP; pickP=function(){_pp9.apply(this,arguments);lang9()};
+var _rt9=renderT; renderT=function(){ _rt9(); var ed=B.canEdit(curTeam())&&!S().ok, R=document.querySelector('.right'); document.body.classList.toggle('ro9',!ed); document.body.classList.toggle('np9',!B.priv());
+ [].forEach.call(R.querySelectorAll('input,select,button'),function(e){e.disabled=(!ed||e.hasAttribute('data-ext'))&&!e.classList.contains('okx')}); lang9() };
+var _pk9=pick; pick=function(){_pk9.apply(this,arguments);lang9()};
 renderT();
 <\/script>
 </body></html>
