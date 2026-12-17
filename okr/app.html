@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-16";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-19";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -792,7 +792,7 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
 .b27.O{background:#F5A623;color:#0D2137}#tableBody tr .b27.O{color:#0D2137!important}.cl5 i.O{background:#F5A623;color:#0D2137}
 #dash27.dk{background:#101A26}#dash27.dk .a5b{margin:0;padding-bottom:10px!important}#dash27.dk .a5b button{background:#182534;color:#E6EDF4;border-color:#3A5069}#dash27.dk .a5b button.on{background:#F5A623;color:#0D2137;border-color:#F5A623}.a5b button.dt{padding:6px 11px;margin-left:6px}
 #tableBody .fl{cursor:pointer}#tableBody .fl:hover{outline:2px solid #F5A623;outline-offset:1px}
-.og27>.pb-sh{background:#0D2137;color:#fff;border-radius:7px;padding:6px 10px;border-left:0}.og27>.pb-sh b{color:#fff}.og27>.pb-sh .ob{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 6px;font-size:11px}.og27.no>.pb-sh{background:#E6EAF0;color:#33424F}.og27.no>.pb-sh b{color:#33424F}
+.og27>.pb-sh{background:#E6EAF0;color:#1A2433;border-radius:7px;padding:6px 10px;border-left:0}.og27>.pb-sh b{color:#1A2433}.og27>.pb-sh .ob{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 6px;font-size:11px}.og27>.pb-sh .pb-edit{cursor:pointer;color:#5B6778;padding:0 4px}.og27>.pb-sh .pb-edit:hover{color:#1565C0}.ren27{font:inherit;font-weight:700;flex:1;max-width:760px;padding:3px 8px;border:1px solid #1565C0;border-radius:5px;background:#fff;color:#1A2433}
 </style>
 </head>
 <body>
@@ -1511,7 +1511,7 @@ function aiPeriodToDates(p){
 function aiRow(s,i){
   const label=aiEsc(s.label||''), team=aiEsc(s.team||'');
   const curLv=(s.lv||'TD').toUpperCase();
-  const lvSel=['O','KR','TO','TK','IN','TD'].map(function(v){return '<option'+(v===curLv?' selected':'')+'>'+v+'</option>';}).join('');
+  const lvSel=['O','KR','TO','TK','IN','TD'].filter(function(v){ return !is27() || v !== 'TD'; }).map(function(v){return '<option'+(v===curLv?' selected':'')+'>'+v+'</option>';}).join('');
   const selPid=(s.parentId!=null && s.parentId>=0)?s.parentId:-1;
   const reason=aiEsc(s.reason||'');
   const inS='font-size:12px;padding:3px;border:1px solid #E2E8F0;border-radius:5px';
@@ -1759,6 +1759,7 @@ async function nasWrite(){
    들어온 뒤에 찍히기 시작한 도장이라 한 번도 안 고쳐진 옛 행에는 없고,
    그런 행을 처음 고칠 때 새 번호가 나가면 수정이 아니라 복제가 된다. */
 async function nasUpdateItem(item, isNew){
+  if(is27() && item && item.lv === 'TD'){ item.lv = 'IN'; item.pb = false; }      // 2027 에는 할 일 단계가 없다
   // 완료일 — 끝남으로 바뀐 날을 남긴다(타임라인이 완료일 자리에 찍는다). 다시 열면 지운다 (2026-10-13)
   try{
     if(item && item.status === 'Done' && !item.doneAt){ var _t = new Date(); item.doneAt = _t.getFullYear() + '/' + ('0' + (_t.getMonth() + 1)).slice(-2) + '/' + ('0' + _t.getDate()).slice(-2); }
@@ -1970,7 +1971,7 @@ function periodPickerVal(){
 
 // ── Important도/Urgent도 배지 ──
 function impCell(d){
-  if(d.lv!=='TD') return '<span style="color:var(--text3);font-size:10px">—</span>';
+  if(!isTD(d)) return '<span style="color:var(--text3);font-size:10px">—</span>';
   if(d.status==='Done'||d.review===true||d.review==='true') return '<span style="color:var(--text3);font-size:10px">—</span>';
   const v=flagNorm(d.importance)==='Important'?'Important':(flagNorm(d.importance)==='Less'?'덜중요':'');
   if(v==='Important') return `<span onclick="event.stopPropagation();cycleImp(${d.id})" style="cursor:pointer;display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;background:#FEE2E2;color:#991B1B">${t('imp')}</span>`;
@@ -2011,7 +2012,7 @@ async function cycleConf(id){
 }
 
 function urgCell(d){
-  if(d.lv!=='TD') return '<span style="color:var(--text3);font-size:10px">—</span>';
+  if(!isTD(d)) return '<span style="color:var(--text3);font-size:10px">—</span>';
   if(d.status==='Done'||d.review===true||d.review==='true') return '<span style="color:var(--text3);font-size:10px">—</span>';
   const v=flagNorm(d.urgency)==='Urgent'?'Urgent':(flagNorm(d.urgency)==='Less'?'덜긴급':'');
   if(v==='Urgent') return `<span onclick="event.stopPropagation();cycleUrg(${d.id})" style="cursor:pointer;display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;background:#FEF3C7;color:#92400E">${t('urg')}</span>`;
@@ -2020,7 +2021,7 @@ function urgCell(d){
 }
 
 function reviewCell(d){
-  if(d.lv!=='TD') return '<span style="color:var(--text3);font-size:10px">—</span>';
+  if(!isTD(d)) return '<span style="color:var(--text3);font-size:10px">—</span>';
   const on = d.review===true||d.review==='true';
   return `<span onclick="toggleReview(${d.id})" title="${t('reviewTitle')}" style="cursor:pointer;display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;transition:all .15s;white-space:nowrap;${on?'background:#EDE9FE;color:#6D28D9;border:1px solid #C4B5FD':'background:#F8F9FA;color:#9CA3AF;border:1px dashed #D1D5DB'}">${t('reviewLabel')}</span>`;
 }
@@ -2590,7 +2591,7 @@ function nameMatch(field, uname){
 function checkDueNotifications(){
   if(!AUTH.user) return;
   var uname=AUTH.user.username;
-  var mine=DATA.filter(function(d){ if(d.lv!=='TD' || !dueStatus(d)) return false; return nameMatch(d.pic,uname)||nameMatch(d.reviewer,uname); });   // 이니셔티브는 뺀다 (10/15)
+  var mine=DATA.filter(function(d){ if(!isTD(d) || !dueStatus(d)) return false; return nameMatch(d.pic,uname)||nameMatch(d.reviewer,uname); });   // 이니셔티브는 뺀다 (10/15)
   if(!mine.length) return;
   var today=mine.filter(function(d){return dueStatus(d)==='today';});
   var over =mine.filter(function(d){return dueStatus(d)==='overdue';});
@@ -2702,13 +2703,13 @@ function getRows(){
       const matchTm=(!fTm||(d.team||'')===fTm);
       // filterTab: TD에만 적용
       let matchTab=true;
-      if(filterTab==='imp') matchTab=(d.lv==='TD'&&flagNorm(d.importance)==='Important');
-      else if(filterTab==='urg') matchTab=(d.lv==='TD'&&flagNorm(d.urgency)==='Urgent');
-      else if(filterTab==='rev') matchTab=(d.lv==='TD'&&(d.review===true||d.review==='true'));
+      if(filterTab==='imp') matchTab=(isTD(d)&&flagNorm(d.importance)==='Important');
+      else if(filterTab==='urg') matchTab=(isTD(d)&&flagNorm(d.urgency)==='Urgent');
+      else if(filterTab==='rev') matchTab=(isTD(d)&&(d.review===true||d.review==='true'));
       // 아직 실행과제에 안 붙은 개인 할 일은 OKR 트리에 넣지 않는다.
       // 데이터는 그대로 있고 My Tasks 와 간트, 요약 카드, CSV 에는 계속 나온다.
       // OKR 목록은 회의에서 같이 보는 화면이라 개인 할 일이 한 줄도 없어야 한다.
-      const loose = (d.lv==='TD' && !d.pid);
+      const loose = (isTD(d) && !d.pid);
       const ok=matchSearch&&matchLv&&matchSt&&matchTm&&matchTab&&!loose;
       // 보안 잠금 Status에서 secured 항목 완전히 숨김
       if(ok && !(d.secured === true && !secUnlocked)) rows.push({...d,depth});
@@ -3502,7 +3503,7 @@ function todayToggle(k){ _tgShut[k] = !tgShut(k); renderMatrix(); }
 function todayHtml(pic){
   var sent = 0;                     /* 사분면으로 보내 여기서 빠진 건수 */
   var mine = DATA.filter(function(d){
-    if(d.lv !== 'TD' || d.status === 'Done' || d.status === 'Dropped') return false;
+    if(!isTD(d) || d.status === 'Done' || d.status === 'Dropped') return false;
     var ps = String(d.pic || '').split(/[,+&\/]/).map(function(x){ return x.trim(); });
     if(ps.indexOf(pic) < 0) return false;
     // 사분면에 넣은 것은 '오늘은 안 한다' 는 뜻이다. 여기서는 뺀다.
@@ -3517,7 +3518,7 @@ function todayHtml(pic){
   var G = { over:[], today:[], week:[], none:[], rev:[] };
   // 검토자로만 걸린 할 일(담당은 다른 사람) 중 기한 지남·오늘 — 마감 알림 창과 목록을 맞춘다 (10/15 실장님)
   DATA.forEach(function(d){
-    if(d.lv !== 'TD' || d.status === 'Done' || d.status === 'Dropped') return;
+    if(!isTD(d) || d.status === 'Done' || d.status === 'Dropped') return;
     var rs = String(d.reviewer || '').split(/[,+&\/]/).map(function(x){ return x.trim(); });
     var ps = String(d.pic || '').split(/[,+&\/]/).map(function(x){ return x.trim(); });
     if(rs.indexOf(pic) < 0 || ps.indexOf(pic) >= 0) return;
@@ -3593,7 +3594,7 @@ function todayHtml(pic){
 
 /* 아직 어디에도 안 붙었고 '내 할 일' 로도 안 정한 것 */
 function atPending(d){
-  return d && d.lv === 'TD' && !d.pid && !d.noOkr;
+  return d && isTD(d) && !d.pid && !d.noOkr;
 }
 
 /* 고를 수 있는 상위 — 팀 KR(TK)과 실행과제(IN).
@@ -3603,7 +3604,7 @@ function atPending(d){
    관리자는 여러 팀 것을 보고 할 일마다 팀이 다르기 때문이다. */
 function atOptionsFor(d){
   var myTeam = String((d && d.team) || '').trim();
-  var rows = (DATA || []).filter(function(x){ return x.lv === 'TK' || x.lv === 'IN'; });
+  var rows = (DATA || []).filter(function(x){ return x.lv === 'TK' || (is27() ? prj27(x) : x.lv === 'IN'); });
   function inTeam(x){ return myTeam ? bfHasTeam(x.team, myTeam) : false; }
 
   /* TK 를 축으로 놓고 그 아래 IN 을 들여쓴다. 부모 없는 IN 은 뒤에 따로. */
@@ -3625,7 +3626,7 @@ function atOptionsFor(d){
   function lab(x, dep){
     var s = TL(x.label) || '';
     if(s.length > 38) s = s.slice(0, 38) + '\u2026';
-    return (dep ? '\u2007\u2007\u21b3 ' : '') + '[' + x.lv + '] ' + s
+    return (dep ? '\u2007\u2007\u21b3 ' : '') + '[' + (is27() ? (x.lv === 'TK' ? L3('Team KR', '팀 KR', 'KR nhóm') : L3('Project', '프로젝트', 'Dự án')) : x.lv) + '] ' + s
          + (dep ? '' : (x.team ? ' \u00b7 ' + x.team : ''));
   }
   function opts(list){
@@ -3977,7 +3978,7 @@ function projBoardHtml(pic){
               + (x.status === 'Done' ? '<span class="pb-ok">✓</span>' : x.status === 'Dropped' ? '<span class="pb-ok" style="color:#64748B">⊘</span>' : mtCk(x))
               + '<span class="pb-lab" onclick="openEdit(' + x.id + ')">' + TL(x.label) + '</span>'
               + tvHtml(x)
-              + (x.status !== 'Done' && x.lv === 'TD' ? quadBtns(x) : '')
+              + (x.status !== 'Done' && isTD(x) ? quadBtns(x) : '')
               + '<span class="pb-per">' + bfEsc(x.pic || '') + ' · ' + bfEsc(String(x.period || '').split('~').pop()) + '</span>'
               + (x.status !== 'Done' ? '<span class="pb-rdrop" title="' + bfEsc(L3('Drop this to-do', '이 할 일 중단', 'Dừng việc này')) + '" onclick="event.stopPropagation();pbDropTodo(' + x.id + ')">⊘</span>' : '<span class="pb-rdrop off"></span>')
               + '</div>';
@@ -4218,7 +4219,7 @@ function pbSelBar(){
 function tlCk(b){
   if(String(b.txt).charAt(0) === '+') return '';
   var x = DATA.find(function(z){ return z.id === b.id; });
-  if(!x || x.lv !== 'TD' || x.status === 'Done' || x.status === 'Dropped') return '';
+  if(!x || !isTD(x) || x.status === 'Done' || x.status === 'Dropped') return '';
   return '<span title="' + bfEsc(L3('Mark done', '완료 표시', 'Đánh dấu xong')) + '" onclick="event.stopPropagation();mtMove(' + b.id + ',\'done\')" style="display:inline-block;width:13px;height:13px;line-height:11px;text-align:center;border:1px solid currentColor;border-radius:3px;margin-right:4px;font-size:9px;cursor:pointer;opacity:.75">✓</span>';
 }
 var _tlDone = (function(){ try{ return localStorage.getItem('okr_tl_done') !== '0'; }catch(e){ return true; } })();   // 타임라인 완료 포함 (10/29)
@@ -4230,7 +4231,7 @@ function pbTimelineHtml(){
   var t0 = new Date(); t0.setHours(0, 0, 0, 0);
   var dates = [t0.getTime()], undated = 0;
   var L = lanes.map(function(p){
-    var kids = DATA.filter(function(x){ return x.pid === p.id && x.lv === 'TD' && x.status !== 'Dropped'; });
+    var kids = DATA.filter(function(x){ return x.pid === p.id && isTD(x) && x.status !== 'Dropped'; });
     var pts = [];
     var kidsV = _tlDone ? kids : kids.filter(function(x){ return x.status !== 'Done'; });   // 「완료 포함」을 끄면 안 끝난 것만
     kidsV.forEach(function(x){
@@ -4567,7 +4568,7 @@ function _renderMatrix0(){
   // 이 Assignee의 Initiative 필터
   // 내가 Assignee(pic)이거나 Reviewer(reviewer)인 TD 항목 모두 포함
   const myTasks = DATA.filter(d=>
-    d.lv==='TD' && (
+    isTD(d) && (
       (d.pic && d.pic.split(/[,+&\/]/).map(p=>p.trim()).includes(pic)) ||
       (d.reviewer && d.reviewer.split(/[,+&\/]/).map(p=>p.trim()).includes(pic))
     )
@@ -4575,7 +4576,7 @@ function _renderMatrix0(){
   // 내가 Reviewer로만 지정된 항목 (Assignee는 아님) → 강제로 점검 섹션에
   const reviewerOnlyIds = new Set(
     DATA.filter(d=>
-      d.lv==='TD' &&
+      isTD(d) &&
       d.reviewer && d.reviewer.split(/[,+&\/]/).map(p=>p.trim()).includes(pic) &&
       !(d.pic && d.pic.split(/[,+&\/]/).map(p=>p.trim()).includes(pic))
     ).map(d=>d.id)
@@ -4809,7 +4810,7 @@ var _ptTeam = null;
 function parentOptions(lv, currentPid, team){
   const parentLv = {TD:'IN', IN:'TK', TK:'KR', KR:'O', TO:''}[lv] || '';
   if(!parentLv) return '';
-  const all = DATA.filter(d=>d.lv===parentLv);
+  const all = DATA.filter(d=>d.lv===parentLv || (is27() && lv==='IN' && prj27(d) && d.id!==editId));
   if(!all.length) return '';
   const cur = DATA.find(d=>d.id===currentPid);
   const teams = (typeof bfAllTeams === 'function') ? bfAllTeams() : [];
@@ -4890,7 +4891,7 @@ function openEdit(id){
   document.getElementById('btnSave').textContent=t('btnSave');
   document.getElementById('btnCancel').textContent=t('btnCancel');
   const fbH=(d.feedbacks||[]).map(f=>`<div class="fb-item"><div class="fb-meta"><span class="fb-by">${f.by}</span><span>${f.date}</span></div><div class="fb-text">${String(TL(f.text)||'').replace(/</g,'&lt;')}</div></div>`).join('')||`<div style="font-size:12px;color:var(--text3);padding:8px 0">${t('fldFbNone')}</div>`;
-  const lvO=['O','KR','TO','TK','IN','TD'].map(v=>`<option${d.lv===v?' selected':''}>${v}</option>`).join('');
+  const lvO=['O','KR','TO','TK','IN','TD'].filter(v=>!is27()||v!=='TD').map(v=>`<option${d.lv===v?' selected':''}>${v}</option>`).join('');
   const stO=['In Progress','Done','Not Started','Dropped'].map(v=>`<option value="${v}"${d.status===v?' selected':''}>${v==='Dropped'?t('stDropped')+' (Dropped)':v}</option>`).join('');
   const parentSel = parentOptions(d.lv, d.pid);
   document.getElementById('panelBody').innerHTML=`
@@ -4942,7 +4943,7 @@ function openEdit(id){
         </select></div>` : ''}
       <div class="field-group"><div class="field-lbl">${t('fldStatus')}</div><select class="field-sel" id="f-status">${stO}</select></div>
       ${(d.lv==='IN'||d.lv==='TK') ? pbFlagHtml(d) : ''}
-      ${(d.lv==='TD')?`<div class="field-row">
+      ${isTD(d)?`<div class="field-row">
         <div class="field-group"><div class="field-lbl">${t('fldImp')}</div><select class="field-sel" id="f-imp">
           <option value="">${t('fldUnset')}</option>
           <option value="Important"${flagNorm(d.importance)==='Important'?' selected':''} >${t('imp')}</option>
@@ -4986,7 +4987,7 @@ function openNew(){
       <div class="field-group">
         <div class="field-lbl">${t('fldLevelSel')}</div>
         <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:2px">
-          ${['O','KR','TK','IN','TD','TO'].map(lv=>{
+          ${['O','KR','TK','IN','TD','TO'].filter(v=>!is27()||v!=='TD').map(lv=>{
             const labels={O:'Objective',KR:'Company KR',TK:'Team KR',IN:'Initiative',TD:'Todo',TO:'Team Obj'};
             const labelsKo={O:'Objective',KR:'Company KR',TK:'Team KR',IN:'Initiative',TD:'Todo',TO:'Team Obj'};
             const labelsVn={O:'Objective',KR:'KR Công ty',TK:'KR Nhóm',IN:'Initiative',TD:'Todo',TO:'Obj Nhóm'};
@@ -7030,7 +7031,7 @@ function bfPick(){
       if(['O','KR'].indexOf(r.lv) < 0) return false;
     } else {
       if(!bfHasTeam(r.team, BF.team)) return false;
-      if(['TO','TK','IN'].indexOf(r.lv) < 0) return false;   // TD 는 너무 잘아서 카드에는 안 올림
+      if(['TO','TK','IN'].indexOf(r.lv) < 0 || (is27() && isTD(r) && !r.pid)) return false;   // TD 는 너무 잘아서 카드에는 안 올림
     }
     // 기간으로 안 거른다.
     // period 표기가 고유값 102개에 형식 7가지라(월범위 45% · 날짜범위 23% · 연도만 20%,
@@ -7992,6 +7993,7 @@ async function scUnbook(id, team){
 var YR = 2026, _rev27 = '';
 try{ if(localStorage.getItem('okr_yr') === '2027') YR = 2027; }catch(e){}
 function is27(){ return YR === 2027; }
+function isTD(d){ return d.lv === 'TD' || (is27() && d.lv === 'IN' && !pbOn(d)); }      // 할 일처럼 다루는 줄
 function can27(){ return !!(AUTH.user && AUTH.user.y27); }
 var HQ27 = ['MEP','C&C','P&C','CSP','CE','CM','CSU','QM','HSSE','Finance','HR','BD'];
 var TORD27 = HQ27.concat(['Div1','Div2','Div2 HO','AG','BenTre','PNS','B14','HP-GP','KO','TDA','SB','Starview','9S','PL-Parkway','PL-Broadway']);
@@ -8036,6 +8038,7 @@ function yrUi(){
   document.body.classList.toggle('yr27', is27());
   var w = document.getElementById('yrSw'); if(w){ w.style.display = can27() ? '' : 'none'; [].forEach.call(w.children, function(b){ b.className = 'lang-btn' + (String(YR) === b.dataset.y ? ' on' : ''); }); }
   [].forEach.call(document.querySelectorAll('[data-y27]'), function(e){ e.style.display = is27() ? '' : 'none'; });
+  var fl = document.querySelector('#filterLevel option[value="TD"]') || [].filter.call(document.querySelectorAll('#filterLevel option'), function(o){ return o.textContent.trim() === 'TD'; })[0]; if(fl){ fl.hidden = fl.disabled = is27(); if(is27() && fl.selected) document.getElementById('filterLevel').value = ''; }
   var d = document.getElementById('navD'); if(d) d.style.display = (AUTH.user && (AUTH.user.dash || []).length) ? '' : 'none';
   var b = document.querySelector('[data-i18n="navBoost"]'); if(b) b.style.display = is27() ? '' : 'none';
   var v = document.querySelector('.v27seg'); if(v) v.style.display = is27() ? '' : 'none';
@@ -8138,7 +8141,7 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
     });
   }
   var _s27 = renderSummary; renderSummary = function(){
-    _s27.apply(this, arguments); if(!is27()) return; var I = DATA.filter(function(d){ return d.lv === 'IN'; }), P = I.filter(prj27).length, n = I.length - P, dn = I.filter(function(d){ return !prj27(d) && d.status === 'Done'; }).length, c = document.querySelectorAll('#summaryBar .sum-card')[3]; if(!c) return;
+    _s27.apply(this, arguments); if(!is27()) return; var tc = document.querySelectorAll('#summaryBar .sum-card')[4]; if(tc) tc.style.display = 'none'; var I = DATA.filter(function(d){ return d.lv === 'IN'; }), P = I.filter(prj27).length, n = I.length - P, dn = I.filter(function(d){ return !prj27(d) && d.status === 'Done'; }).length, c = document.querySelectorAll('#summaryBar .sum-card')[3]; if(!c) return;
     c.querySelector('.val').textContent = n; var z = c.querySelectorAll('.val + div > div'); if(z[0]) z[0].textContent = t('cardDone') + ' ' + dn; if(z[1]) z[1].textContent = (n ? Math.round(dn / n * 100) : 0) + '%'; var u = c.querySelector('.sub'); if(u) u.innerHTML += ' · <b style="color:#1565C0">' + L3('Projects ', '프로젝트 ', 'Dự án ') + P + '</b>';
   };
   var _r = renderTable; renderTable = function(){ _r.apply(this, arguments); if(is27()) deco(); };
@@ -8213,12 +8216,25 @@ function mypbSave(a){ if(!AUTH.user.prefs || Array.isArray(AUTH.user.prefs)) AUT
       var i = g.team ? tos27(g.team).map(function(x){ return String(x.id); }).indexOf(g.o) : -1, ob = DATA.filter(function(x){ return String(x.id) === g.o; })[0], ks = g.team ? tks27(g.team).map(function(x){ return x.id; }) : [];
       var cs = g.cards.map(function(x, n){ return [x, n]; }).sort(function(x, y){ return (pbCOrd().length ? 0 : ks.indexOf((x[0][1] || {}).id) - ks.indexOf((y[0][1] || {}).id)) || x[1] - y[1]; }).map(function(x){ return x[0][0]; });
       var shut = !!_pbGrpShut[g.key], red = cs.filter(function(c){ return c.tone === 'red'; }).length;
-      var nm = g.team ? (ob && ob.label ? X27(ob) : L3('Objective not written yet', '오브젝티브 아직 없음', 'Chưa có mục tiêu')) : L3('Not linked to a team KR', '아직 팀 KR에 안 붙인 프로젝트', 'Chưa gắn vào KR nhóm');
+      var nm = g.team ? (ob && ob.label ? X27(ob) : L3('Objective not written yet', '오브젝티브 아직 없음', 'Chưa có mục tiêu')) : (pbGM().none27 ? E27(pbGM().none27) : L3('Not linked to a team KR', '아직 팀 KR에 안 붙인 프로젝트', 'Chưa gắn vào KR nhóm'));
+      var can = g.team ? (ob && canEditTeam(ob.team) && !ok27(ob.team, QTR27)) : whoPic() === myPicName();
       return '<div class="pb-sub og27' + (g.team ? '' : ' no') + '"><div class="pb-sh" data-pbk="' + g.key + '" data-pbl="s" onclick="pbGrp(\'' + g.key + '\')" ondragover="pbDO(event)" ondragleave="pbDL(event)" ondrop="pbDP(event,\'' + g.key + '\',\'s\')"><span draggable="true" ondragstart="pbDS(event,\'' + g.key + '\')" onclick="event.stopPropagation()" style="cursor:grab;padding:0 2px">⠿</span><span class="pb-car">' + (shut ? '▸' : '▾') + '</span>'
-        + (i >= 0 ? '<b class="ob">' + (multi ? E27(g.team) + ' ' : '') + 'O' + (i + 1) + '</b>' : '') + '<b>' + nm + '</b><span class="pb-gn">' + cs.length + '</span>' + (red ? '<span class="pb-chip red">⏰ ' + red + '</span>' : '') + '</div>' + (shut ? '' : '<div class="pb-grid">' + cs.map(cardH).join('') + '</div>') + '</div>';
+        + (i >= 0 ? '<b class="ob">' + (multi ? E27(g.team) + ' ' : '') + 'O' + (i + 1) + '</b>' : '') + '<b class="nm">' + nm + '</b>' + (can ? '<span class="pb-edit" title="' + L3('Rename', '이름 수정', 'Đổi tên') + '" onclick="event.stopPropagation();ren27(this,\'' + g.key + '\')">✎</span>' : '') + '<span class="pb-gn">' + cs.length + '</span>' + (red ? '<span class="pb-chip red">⏰ ' + red + '</span>' : '') + '</div>' + (shut ? '' : '<div class="pb-grid">' + cs.map(cardH).join('') + '</div>') + '</div>';
     }).join('');
   };
 })();
+/* 묶음 이름 고치기 — 오브젝티브면 팀 카드의 오브젝티브 문장이 바뀌고, 「안 붙인 프로젝트」는 내 화면의 이름만 바뀐다 */
+function ren27(el, key){
+  var b = el.parentNode.querySelector('.nm'), o = key === 'O:none' ? null : DATA.filter(function(x){ return 'O:' + x.id === key; })[0], was = o ? o.label : b.textContent, i = document.createElement('input'), done = false;
+  i.value = was; i.className = 'ren27'; i.onclick = function(e){ e.stopPropagation(); }; b.replaceWith(i); el.style.display = 'none'; i.focus(); i.select();
+  async function fin(save){
+    if(done) return; done = true; var v = i.value.trim(); if(!save || v === was || (o && !v)){ renderMatrix(); return; }
+    if(o){ var sn = snapItem(o); o.label = v; if(!(await nasUpdateItem(o))) restoreItem(o, sn); else { saveData(); toast(L3('Objective renamed — also on the team card', '오브젝티브 이름을 바꿨습니다 (팀 카드에도 같이 바뀝니다)', 'Đã đổi tên mục tiêu (cả trên thẻ nhóm)'), 'success'); try{ trSync(false); }catch(e){} } }
+    else { var m = JSON.parse(JSON.stringify(pbGM())); if(v) m.none27 = v; else delete m.none27; if(!AUTH.user.prefs || Array.isArray(AUTH.user.prefs)) AUTH.user.prefs = {}; AUTH.user.prefs.pb_grpmap = m; okrApi('set_pref', { key: 'pb_grpmap', value: m }).catch(function(){}); }
+    renderMatrix();
+  }
+  i.onkeydown = function(e){ e.stopPropagation(); if(e.isComposing) return; if(e.key === 'Enter') fin(true); if(e.key === 'Escape') fin(false); }; i.onblur = function(){ fin(true); };
+}
 /* My Tasks 팀 카드 접기 — 이 브라우저에 기억 */
 var SH27 = {}; try{ SH27 = JSON.parse(localStorage.getItem('my27_shut') || '{}') || {}; }catch(e){}
 function fold27(k){ SH27[k] = SH27[k] ? 0 : 1; try{ localStorage.setItem('my27_shut', JSON.stringify(SH27)); }catch(e){} renderMatrix(); }
@@ -8263,6 +8279,8 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     _m.apply(this, arguments); var el = document.getElementById('matrixContent'), p = whoPic(); if(!el || !p) return;
     if(!is27()){ carryUi(el); return; }
     function me(x){ return pbHas(x, p); }
+    var ph = document.getElementById('todayIn'), pq = document.getElementById('pbQ'); if(ph) ph.placeholder = L3('Write initiatives, one per line', '이니셔티브를 한 줄씩 적으세요. 여러 줄을 붙여넣으면 줄마다 한 건이 됩니다.', 'Ghi sáng kiến, mỗi dòng một mục'); if(pq) pq.placeholder = '🔍 ' + L3('Search projects & initiatives', '프로젝트·이니셔티브 검색', 'Tìm dự án & sáng kiến');
+    el.querySelectorAll('.pb-meta > .pb-idle').forEach(function(x){ if(/^(no to-dos|할 일 없음|chưa có việc)$/.test(x.textContent)) x.textContent = L3('no initiatives', '이니셔티브 없음', 'chưa có sáng kiến'); });
     var ts = teams27().filter(function(x){ return DATA.some(function(d){ return d.team === x && (d.lv === 'TK' || d.lv === 'IN') && me(d.pic); }) || (p === myPicName() && (AUTH.user.teams || []).indexOf(x) >= 0); });
     if(ts.length){
       if(ts.indexOf(MYT27) < 0) MYT27 = ts[0];
