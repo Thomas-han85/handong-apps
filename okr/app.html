@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-1";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-2";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -1512,7 +1512,7 @@ function aiPeriodToDates(p){
 function aiRow(s,i){
   const label=aiEsc(s.label||''), team=aiEsc(s.team||'');
   const curLv=(s.lv||'TD').toUpperCase();
-  const lvSel=['O','KR','TO','TK','IN','TD'].filter(function(v){ return !is27() || v !== 'TD'; }).map(function(v){return '<option'+(v===curLv?' selected':'')+'>'+v+'</option>';}).join('');
+  const lvSel=['O','KR','TO','TK','IN','TD'].map(function(v){return '<option'+(v===curLv?' selected':'')+'>'+v+'</option>';}).join('');
   const selPid=(s.parentId!=null && s.parentId>=0)?s.parentId:-1;
   const reason=aiEsc(s.reason||'');
   const inS='font-size:12px;padding:3px;border:1px solid #E2E8F0;border-radius:5px';
@@ -1760,7 +1760,7 @@ async function nasWrite(){
    들어온 뒤에 찍히기 시작한 도장이라 한 번도 안 고쳐진 옛 행에는 없고,
    그런 행을 처음 고칠 때 새 번호가 나가면 수정이 아니라 복제가 된다. */
 async function nasUpdateItem(item, isNew){
-  if(is27() && item && item.lv === 'TD'){ item.lv = 'IN'; item.pb = false; }      // 2027 에는 할 일 단계가 없다
+  if(is27() && item && (item.lv === 'TD' || (item.lv === 'IN' && !pbOn(item)))){ item.lv = item.pid ? 'IN' : 'TD'; if(item.pid) item.pb = false; }      // 붙으면 이니셔티브, 안 붙으면 할 일 (12/18)
   // 완료일 — 끝남으로 바뀐 날을 남긴다(타임라인이 완료일 자리에 찍는다). 다시 열면 지운다 (2026-10-13)
   try{
     if(item && item.status === 'Done' && !item.doneAt){ var _t = new Date(); item.doneAt = _t.getFullYear() + '/' + ('0' + (_t.getMonth() + 1)).slice(-2) + '/' + ('0' + _t.getDate()).slice(-2); }
@@ -4811,7 +4811,7 @@ var _ptTeam = null;
 function parentOptions(lv, currentPid, team){
   const parentLv = {TD:'IN', IN:'TK', TK:'KR', KR:'O', TO:''}[lv] || '';
   if(!parentLv) return '';
-  const all = DATA.filter(d=>d.lv===parentLv || (is27() && lv==='IN' && prj27(d) && d.id!==editId));
+  const all = (is27() && (lv==='IN'||lv==='TD')) ? DATA.filter(d=>(d.lv==='TK' || prj27(d)) && d.id!==editId) : DATA.filter(d=>d.lv===parentLv);
   if(!all.length) return '';
   const cur = DATA.find(d=>d.id===currentPid);
   const teams = (typeof bfAllTeams === 'function') ? bfAllTeams() : [];
@@ -4892,7 +4892,7 @@ function openEdit(id){
   document.getElementById('btnSave').textContent=t('btnSave');
   document.getElementById('btnCancel').textContent=t('btnCancel');
   const fbH=(d.feedbacks||[]).map(f=>`<div class="fb-item"><div class="fb-meta"><span class="fb-by">${f.by}</span><span>${f.date}</span></div><div class="fb-text">${String(TL(f.text)||'').replace(/</g,'&lt;')}</div></div>`).join('')||`<div style="font-size:12px;color:var(--text3);padding:8px 0">${t('fldFbNone')}</div>`;
-  const lvO=['O','KR','TO','TK','IN','TD'].filter(v=>!is27()||v!=='TD').map(v=>`<option${d.lv===v?' selected':''}>${v}</option>`).join('');
+  const lvO=['O','KR','TO','TK','IN','TD'].map(v=>`<option${d.lv===v?' selected':''}>${v}</option>`).join('');
   const stO=['In Progress','Done','Not Started','Dropped'].map(v=>`<option value="${v}"${d.status===v?' selected':''}>${v==='Dropped'?t('stDropped')+' (Dropped)':v}</option>`).join('');
   const parentSel = parentOptions(d.lv, d.pid);
   document.getElementById('panelBody').innerHTML=`
@@ -4988,7 +4988,7 @@ function openNew(){
       <div class="field-group">
         <div class="field-lbl">${t('fldLevelSel')}</div>
         <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:2px">
-          ${['O','KR','TK','IN','TD','TO'].filter(v=>!is27()||v!=='TD').map(lv=>{
+          ${['O','KR','TK','IN','TD','TO'].map(lv=>{
             const labels={O:'Objective',KR:'Company KR',TK:'Team KR',IN:'Initiative',TD:'Todo',TO:'Team Obj'};
             const labelsKo={O:'Objective',KR:'Company KR',TK:'Team KR',IN:'Initiative',TD:'Todo',TO:'Team Obj'};
             const labelsVn={O:'Objective',KR:'KR Công ty',TK:'KR Nhóm',IN:'Initiative',TD:'Todo',TO:'Obj Nhóm'};
@@ -8142,7 +8142,7 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
     });
   }
   var _s27 = renderSummary; renderSummary = function(){
-    _s27.apply(this, arguments); if(!is27()) return; var tc = document.querySelectorAll('#summaryBar .sum-card')[4]; if(tc) tc.style.display = 'none'; var I = DATA.filter(function(d){ return d.lv === 'IN'; }), P = I.filter(prj27).length, n = I.length - P, dn = I.filter(function(d){ return !prj27(d) && d.status === 'Done'; }).length, c = document.querySelectorAll('#summaryBar .sum-card')[3]; if(!c) return;
+    _s27.apply(this, arguments); if(!is27()) return; var tc = document.querySelectorAll('#summaryBar .sum-card')[4], ts = tc && tc.querySelector('.sub'); if(ts) ts.textContent = L3('Not linked to OKR — My Tasks only', 'OKR에 안 붙인 일 · My Tasks 에만', 'Chưa gắn OKR — chỉ ở My Tasks'); var I = DATA.filter(function(d){ return d.lv === 'IN'; }), P = I.filter(prj27).length, n = I.length - P, dn = I.filter(function(d){ return !prj27(d) && d.status === 'Done'; }).length, c = document.querySelectorAll('#summaryBar .sum-card')[3]; if(!c) return;
     c.querySelector('.val').textContent = n; var z = c.querySelectorAll('.val + div > div'); if(z[0]) z[0].textContent = t('cardDone') + ' ' + dn; if(z[1]) z[1].textContent = (n ? Math.round(dn / n * 100) : 0) + '%'; var u = c.querySelector('.sub'); if(u) u.innerHTML += ' · <b style="color:#1565C0">' + L3('Projects ', '프로젝트 ', 'Dự án ') + P + '</b>';
   };
   var _r = renderTable; renderTable = function(){ _r.apply(this, arguments); if(is27()) deco(); };
@@ -8283,7 +8283,7 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     _m.apply(this, arguments); var el = document.getElementById('matrixContent'), p = whoPic(); if(!el || !p) return;
     if(!is27()){ carryUi(el); return; }
     function me(x){ return pbHas(x, p); }
-    var ph = document.getElementById('todayIn'), pq = document.getElementById('pbQ'); if(ph) ph.placeholder = L3('Write initiatives, one per line', '이니셔티브를 한 줄씩 적으세요. 여러 줄을 붙여넣으면 줄마다 한 건이 됩니다.', 'Ghi sáng kiến, mỗi dòng một mục'); if(pq) pq.placeholder = '🔍 ' + L3('Search projects & initiatives', '프로젝트·이니셔티브 검색', 'Tìm dự án & sáng kiến');
+    var ph = document.getElementById('todayIn'), pq = document.getElementById('pbQ'); if(pq) pq.placeholder = '🔍 ' + L3('Search projects & initiatives', '프로젝트·이니셔티브 검색', 'Tìm dự án & sáng kiến');
     el.querySelectorAll('.pb-meta > .pb-idle').forEach(function(x){ if(/^(no to-dos|할 일 없음|chưa có việc)$/.test(x.textContent)) x.textContent = L3('no initiatives', '이니셔티브 없음', 'chưa có sáng kiến'); });
     var ts = teams27().filter(function(x){ return DATA.some(function(d){ return d.team === x && (d.lv === 'TK' || d.lv === 'IN') && me(d.pic); }) || (p === myPicName() && (AUTH.user.teams || []).indexOf(x) >= 0); });
     if(ts.length){
