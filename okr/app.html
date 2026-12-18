@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-8";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-9";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -8054,6 +8054,7 @@ async function yrSet(y){
 }
 function goTab(tab){ var el = [].filter.call(document.querySelectorAll('.nav-item'), function(x){ return (x.getAttribute('onclick') || '').indexOf("'" + tab + "'") >= 0; })[0]; if(el) setTab(tab, el); }
 function yrUi(){
+  if(AUTH.user){ if(!AUTH.user._t26) AUTH.user._t26 = AUTH.user.teams || []; AUTH.user.teams = is27() ? (AUTH.user.t27 || AUTH.user._t26) : AUTH.user._t26; }      // 27년에는 새 팀 이름으로도 통하게
   document.body.classList.toggle('yr27', is27());
   var w = document.getElementById('yrSw'); if(w){ w.style.display = can27() ? '' : 'none'; [].forEach.call(w.children, function(b){ b.className = 'lang-btn' + (String(YR) === b.dataset.y ? ' on' : ''); }); }
   [].forEach.call(document.querySelectorAll('[data-y27]'), function(e){ e.style.display = is27() ? '' : 'none'; });
@@ -8163,7 +8164,7 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
     _s27.apply(this, arguments); if(!is27()) return; var tc = document.querySelectorAll('#summaryBar .sum-card')[4], ts = tc && tc.querySelector('.sub'); if(ts) ts.textContent = L3('Not linked to OKR — My Tasks only', 'OKR에 안 붙인 일 · My Tasks 에만', 'Chưa gắn OKR — chỉ ở My Tasks'); var I = DATA.filter(function(d){ return d.lv === 'IN'; }), P = I.filter(prj27).length, n = I.length - P, dn = I.filter(function(d){ return !prj27(d) && d.status === 'Done'; }).length, c = document.querySelectorAll('#summaryBar .sum-card')[3]; if(!c) return;
     c.querySelector('.val').textContent = n; var z = c.querySelectorAll('.val + div > div'); if(z[0]) z[0].textContent = t('cardDone') + ' ' + dn; if(z[1]) z[1].textContent = (n ? Math.round(dn / n * 100) : 0) + '%'; var u = c.querySelector('.sub'); if(u) u.innerHTML += ' · <b style="color:#1565C0">' + L3('Projects ', '프로젝트 ', 'Dự án ') + P + '</b>';
   };
-  var _r = renderTable; renderTable = function(){ _r.apply(this, arguments); if(is27()) deco(); };
+  var _r = renderTable; renderTable = function(){ _r.apply(this, arguments); if(is27()){ deco(); dates27(document.getElementById('tableBody')); } };
 })();
 
 /* ── 팀별 피드백 (부스팅) ── */
@@ -8178,6 +8179,11 @@ async function act27(id, v){
 /* 부스팅 두 화면: 팀 카드처럼 화면 높이에 맞추고 칸마다 따로 스크롤 */
 /* 날짜는 「18 Dec」 — 베트남 직원들이 헷갈리지 않는 표기 (12/18 실장님) */
 function dM27(md){ var m = /(\d\d)\/(\d\d)$/.exec(String(md || '')); return m ? (+m[2]) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[1] - 1] : E27(md); }
+/* 27년 화면의 날짜 글자(2026/12/18)를 「18 Dec」으로 — 올해가 아니면 연도를 붙인다. 입력칸·속성은 건드리지 않는다 */
+function dates27(root){
+  if(!is27() || !root) return; var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], Y = new Date().getFullYear(), re = /\b(20\d\d)[\/-](\d\d)[\/-](\d\d)\b/g;
+  while((n = w.nextNode())){ var v = n.nodeValue; if(v.length < 10 || !/20\d\d[\/-]\d\d[\/-]\d\d/.test(v) || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.tagName)) continue; n.nodeValue = v.replace(re, function(_, y, m, d){ return (+d) + ' ' + M[+m - 1] + (+y === Y ? '' : ' ' + y); }); }
+}
 function today27(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function fit27(){ var sp = document.querySelector('#bfBody.wide27 .sp27'); if(!sp || window.innerWidth < 1100){ if(sp) sp.style.height = ''; return; } var y = window.scrollY; window.scrollTo(0, 0); sp.style.height = Math.max(380, window.innerHeight - sp.getBoundingClientRect().top - 10) + 'px'; if(y) window.scrollTo(0, y); }
 window.addEventListener('resize', fit27);
@@ -8339,6 +8345,7 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     function me(x){ return pbHas(x, p); }
     var cap = el.querySelector('#todayBox .cap') || el.querySelector('.cap'), pw = el.querySelector('.pb-wrap'); if(cap && pw && (cap.compareDocumentPosition(pw) & 4)) pw.parentNode.insertBefore(cap, pw.nextSibling);      // 입력줄은 프로젝트 아래, 할 일 목록 바로 위 (12/18)
     var ph = document.getElementById('todayIn'), pq = document.getElementById('pbQ'); if(pq) pq.placeholder = '🔍 ' + L3('Search projects & initiatives', '프로젝트·이니셔티브 검색', 'Tìm dự án & sáng kiến');
+    dates27(el);
     el.querySelectorAll('.pb-meta > .pb-idle').forEach(function(x){ if(/^(no to-dos|할 일 없음|chưa có việc)$/.test(x.textContent)) x.textContent = L3('no initiatives', '이니셔티브 없음', 'chưa có sáng kiến'); });
     var ts = teams27().filter(function(x){ return DATA.some(function(d){ return d.team === x && (d.lv === 'TK' || d.lv === 'IN') && me(d.pic); }) || (p === myPicName() && (AUTH.user.teams || []).indexOf(x) >= 0); });
     if(ts.length){
