@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-4";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-5";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -805,6 +805,7 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
 .sp27 .spR .bf-foot{position:sticky;bottom:0}
 .sp27 .f27 td:first-child{width:40%}.sp27 .f27 td:nth-child(6),.sp27 .f27 td:nth-child(6) *{white-space:nowrap}.sp27 .f27 th:nth-child(6){width:64px!important}.sp27 .f27 th:nth-child(2),.sp27 .f27 th:nth-child(3){width:84px!important}.sp27 .f27 th:nth-child(4){width:64px!important}.sp27 .f27 th:nth-child(5){width:70px!important}
 }
+.f27 .td.dn .tx{color:#5B6778;text-decoration:line-through}.f27 .td i{font-style:normal;font-weight:700;font-size:11px;color:#16723A;background:#DCF2E4;border-radius:8px;padding:0 7px;white-space:nowrap}.f27 .td.od .tx,.f27 .td.od span{color:#B91C1C}.f27 .tdc{font-size:11.5px;color:#5B6778;margin-top:5px}.f27 .tdc b{color:#0D2137}
 </style>
 </head>
 <body>
@@ -7553,7 +7554,7 @@ async function bfSave(){
               period:r.period, target:r.target, actual:r.actual, status:r.status,
               secured:r.secured, rollup:r.rollup || [],
               dir:r.dir || '', base:r.base == null ? '' : String(r.base), conf:r.conf || '',
-              kty:r.kty || '', cmt:r.cmt || '', links:r.links || [], tv:r.tv || '', memo:r.memo || '', oid:r.oid || ''};
+              kty:r.kty || '', cmt:r.cmt || '', links:r.links || [], tv:r.tv || '', memo:r.memo || '', oid:r.oid || '', doneAt:r.doneAt || ''};
     }),
     feedback:    document.getElementById('bfFb').value,
     feedforward: document.getElementById('bfFf').value,
@@ -8189,7 +8190,10 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
       g.forEach(function(r){
         var ln = r.links || [], one = function(c){ var k = co27(c); return '<div class="up1" title="' + (k ? X27(k) : '') + '">↳ <b>' + E27(c) + '</b> ' + (k && k.label === r.label ? '<span class="sm">' + L3('Same wording as the company KR — rewrite as your share', '전사 문장 그대로 — 우리 팀 몫으로 다시 쓰기', 'Giống KR công ty — hãy viết lại theo phần của nhóm') + '</span>' : (k ? X27(k) : '')) + '</div>'; };
         var up = !ln.length ? '<div class="up1">↳ ' + L3("Team's own KR", '팀이 따로 세운 KR', 'KR riêng của nhóm') + '</div>' : ln.length === 1 ? one(ln[0]) : '<details class="up2"><summary>↳ ' + ln.map(function(c){ return '<span title="' + (co27(c) ? X27(co27(c)) : '') + '">' + E27(c) + '</span>'; }).join('') + '<u>' + L3('show', '문장 보기', 'xem') + '</u></summary>' + ln.map(one).join('') + '</details>';
-        var ks = rows.filter(function(x){ return x.pid === r.id && x.lv === 'IN'; }).map(function(x){ return '<div class="td">' + (x.status === 'Done' ? '☑' : '☐') + ' ' + X27(x) + ' <span>' + E27(x.pic) + '</span></div>'; }).join('');
+        var ks = rows.filter(function(x){ return x.pid === r.id && x.lv === 'IN'; }).sort(function(p, q){ return (p.status === 'Done') - (q.status === 'Done'); }).map(function(x){
+          var dn = x.status === 'Done', dd = dn ? String(x.doneAt || '').slice(5) : String(x.period || '').split('~').pop().slice(5), od = !dn && /^\d\d\/\d\d$/.test(dd) && parseDate(x.period, true) && parseDate(x.period, true) < new Date(new Date().setHours(0, 0, 0, 0));
+          return '<div class="td' + (dn ? ' dn' : od ? ' od' : '') + '">' + (dn ? '<i>✓ ' + L3('Done', '완료', 'Xong') + (dd ? ' ' + E27(dd) : '') + '</i>' : '☐') + ' <span class="tx">' + X27(x) + '</span> <span>' + E27(x.pic) + (!dn && /^\d\d\/\d\d$/.test(dd) ? ' · ' + L3('due ', '기한 ', 'hạn ') + E27(dd) : '') + '</span></div>'; }).join('');
+        var kn = rows.filter(function(x){ return x.pid === r.id && x.lv === 'IN'; }), kd = kn.filter(function(x){ return x.status === 'Done'; }).length; if(kn.length) ks = '<div class="tdc">' + L3('Initiatives ', '이니셔티브 ', 'Sáng kiến ') + '<b>' + kd + '/' + kn.length + '</b> ' + L3('done', '완료', 'xong') + '</div>' + ks;
         var me = fr ? (r.memo || '') : (MEMO27[BF.pkey + '|' + r.id] || ''), d = DATA.filter(function(x){ return x.id === r.id; })[0] || r;
         h += '<tr class="' + (r.kty === 'Y' ? 'yk' : 'qk') + '"><td>' + kb27(r) + cmt27(r.cmt) + '<b>' + X27(r) + '</b>' + up + ks + '</td><td>' + (E27(r.pic) || no) + '</td><td>' + (E27(tv27(r.tv) || (r.target && r.target !== '0' ? r.target : '')) || no) + '</td><td>'
           + (fr ? E27(r.actual) : '<input value="' + E27(r.actual) + '" placeholder="—" onchange="act27(' + r.id + ',this.value)"' + dis + '>') + '</td><td>' + (String(r.actual) === '' ? '—' : bfBar(r.target, r.actual, r)) + '</td><td>'
@@ -8201,7 +8205,7 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
   var _p = bfPick;
   bfPick = function(){
     var o = _p(); if(!is27()) return o;
-    return o.filter(function(r){ var d = DATA.filter(function(x){ return x.id === r.id; })[0] || {}; r.kty = d.kty || ''; r.cmt = d.cmt || ''; r.links = d.links || []; r.q = d.q || ''; r.oid = d.lv === 'TK' ? oid27(d) : ''; r.tv = d.tv || ''; r.memo = MEMO27[BF.pkey + '|' + r.id] || ''; if(r.actual === '') r.dir = ''; return r.lv !== 'TK' || qOk27(d); });
+    return o.filter(function(r){ var d = DATA.filter(function(x){ return x.id === r.id; })[0] || {}; r.kty = d.kty || ''; r.cmt = d.cmt || ''; r.links = d.links || []; r.doneAt = d.doneAt || ''; r.q = d.q || ''; r.oid = d.lv === 'TK' ? oid27(d) : ''; r.tv = d.tv || ''; r.memo = MEMO27[BF.pkey + '|' + r.id] || ''; if(r.actual === '') r.dir = ''; return r.lv !== 'TK' || qOk27(d); });
   };
   var _o = bfOpen;
   bfOpen = async function(){ if(is27() && !BF._s27){ BF._s27 = 1; BF.scope = 'team'; document.getElementById('bfScopeC').className = ''; document.getElementById('bfScopeT').className = 'on'; document.getElementById('bfTeam').style.display = ''; } await _o.apply(this, arguments); };
