@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-5";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-6";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -806,6 +806,10 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
 .sp27 .f27 td:first-child{width:40%}.sp27 .f27 td:nth-child(6),.sp27 .f27 td:nth-child(6) *{white-space:nowrap}.sp27 .f27 th:nth-child(6){width:64px!important}.sp27 .f27 th:nth-child(2),.sp27 .f27 th:nth-child(3){width:84px!important}.sp27 .f27 th:nth-child(4){width:64px!important}.sp27 .f27 th:nth-child(5){width:70px!important}
 }
 .f27 .td.dn .tx{color:#5B6778;text-decoration:line-through}.f27 .td i{font-style:normal;font-weight:700;font-size:11px;color:#16723A;background:#DCF2E4;border-radius:8px;padding:0 7px;white-space:nowrap}.f27 .td.od .tx,.f27 .td.od span{color:#B91C1C}.f27 .tdc{font-size:11.5px;color:#5B6778;margin-top:5px}.f27 .tdc b{color:#0D2137}
+.f27 .pj27{margin-top:6px;font-size:12px;font-weight:600;color:#0D2137}.f27 .pj27 b,.b27.P{background:#5B6778;color:#fff;border-radius:3px;padding:0 6px;font-size:10.5px;margin-right:4px}.f27 .pj27 span{color:#5B6778;font-weight:400}.f27 .pjk{margin-left:14px;border-left:2px solid #D5DBE5;padding-left:8px}
+.f27 tr.go.lo td{background:#E6EAF0;color:#1A2433}.f27 tr.go.lo span{color:#5B6778}.f27 input.tl27{width:14px!important;height:14px;padding:0;display:inline-block;vertical-align:-2px;margin:0 6px 0 0;cursor:pointer}
+.tlw27{border-top:2px solid var(--border);padding:10px 12px 16px;background:#fff}.tlh27{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px}.tlh27.e{color:#5B6778;font-size:12px}.tlh27 button{font:inherit;font-size:11.5px;border:1px solid #C3CCDA;background:#fff;border-radius:6px;padding:2px 9px;cursor:pointer}
+@media print{.f27 .tl27,.tlh27.e{display:none}}
 </style>
 </head>
 <body>
@@ -8172,6 +8176,7 @@ async function act27(id, v){
 /* 부스팅 두 화면: 팀 카드처럼 화면 높이에 맞추고 칸마다 따로 스크롤 */
 function fit27(){ var sp = document.querySelector('#bfBody.wide27 .sp27'); if(!sp || window.innerWidth < 1100){ if(sp) sp.style.height = ''; return; } var y = window.scrollY; window.scrollTo(0, 0); sp.style.height = Math.max(380, window.innerHeight - sp.getBoundingClientRect().top - 10) + 'px'; if(y) window.scrollTo(0, y); }
 window.addEventListener('resize', fit27);
+function bfTl27(id, on){ if(on) _pbSel[id] = 1; else delete _pbSel[id]; keep27(bfRender); setTimeout(function(){ var l = document.querySelector('.sp27 .spL'), w = document.querySelector('.tlw27'); if(on && l && w) l.scrollTop = Math.max(0, w.offsetTop - 60); }, 80); }
 async function cf27(id){ await cycleConf(id); keep27(bfRender); }
 function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s.options, function(o){ return o.value === tm; })) s.add(new Option(tm, tm)); s.value = tm; BF.team = tm; bfRender(); window.scrollTo(0, 0); }
 (function(){
@@ -8181,6 +8186,20 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
     var fr = BF.frozen, dis = bfCanWrite() ? '' : ' disabled', prev = bfPrevCard(), pm = {}; if(prev) (prev.card.snapshot || []).forEach(function(r){ if(r.memo) pm[r.id] = r.memo; });
     var no = '<span class="no">' + L3('Not set', '미정', 'Chưa có') + '</span>';
     var h = '<table class="f27"><thead><tr><th>' + L3('Objective → KR', '오브젝티브 → KR', 'Mục tiêu → KR') + '</th><th style="width:110px">' + t('thPic') + '</th><th style="width:110px">' + t('thTarget') + '</th><th style="width:96px">' + L3('Now', '현재', 'Hiện tại') + '</th><th style="width:100px">' + t('thAttain') + '</th><th style="width:74px">' + L3('Confidence', '자신감', 'Tự tin') + '</th><th style="width:25%">' + L3('One line — what moved, what is stuck', '한 줄 (무엇이 움직였나 · 막힌 것)', 'Một dòng — tiến triển, vướng mắc') + '</th></tr></thead><tbody>';
+    /* 이니셔티브 줄: 완료 표시·완료일·기한. 프로젝트(밑에 이니셔티브가 달린 것)는 이름 줄 + 그 밑의 이니셔티브 */
+    var today0 = new Date(new Date().setHours(0, 0, 0, 0));
+    function kin(pid){ return rows.filter(function(x){ return x.pid === pid && x.lv === 'IN'; }); }
+    function line(x){
+      var dn = x.status === 'Done', dd = dn ? String(x.doneAt || '').slice(5) : String(x.period || '').split('~').pop().slice(5), hasD = /^\d\d\/\d\d$/.test(dd), od = !dn && hasD && parseDate(x.period, true) && parseDate(x.period, true) < today0;
+      return '<div class="td' + (dn ? ' dn' : od ? ' od' : '') + '">' + (dn ? '<i>✓ ' + L3('Done', '완료', 'Xong') + (dd ? ' ' + E27(dd) : '') + '</i>' : '☐') + ' <span class="tx">' + X27(x) + '</span> <span>' + E27(x.pic) + (!dn && hasD ? ' · ' + L3('due ', '기한 ', 'hạn ') + E27(dd) : '') + '</span></div>';
+    }
+    function cnt(a){ return a.length ? '<div class="tdc">' + L3('Initiatives ', '이니셔티브 ', 'Sáng kiến ') + '<b>' + a.filter(function(x){ return x.status === 'Done'; }).length + '/' + a.length + '</b> ' + L3('done', '완료', 'xong') + '</div>' : ''; }
+    function srt(a){ return a.slice().sort(function(p, q){ return (p.status === 'Done') - (q.status === 'Done'); }); }
+    function tl(id){ return fr ? '' : '<input type="checkbox" class="tl27" title="' + L3('Show on the timeline below', '아래 타임라인에 넣기', 'Đưa vào dòng thời gian bên dưới') + '"' + (_pbSel[id] ? ' checked' : '') + ' onchange="bfTl27(' + id + ',this.checked)">'; }
+    function kidsH(pid){
+      var k = kin(pid), pj = k.filter(function(x){ return kin(x.id).length; }), pl = k.filter(function(x){ return !kin(x.id).length; });
+      return cnt(pl) + srt(pl).map(line).join('') + pj.map(function(p){ var c = kin(p.id); return '<div class="pj27">' + tl(p.id) + '<b>' + L3('Project', '프로젝트', 'Dự án') + '</b> ' + X27(p) + ' <span>' + c.filter(function(x){ return x.status === 'Done'; }).length + '/' + c.length + '</span></div><div class="pjk">' + srt(c).map(line).join('') + '</div>'; }).join('');
+    }
     /* 오브젝티브마다 그 밑의 KR — 연간 먼저, 분기 뒤 (12/17 실장님: O 따로 KR 따로가 아니라) */
     var KS = yqs27(rows.filter(function(r){ return r.lv === 'TK'; })), TO = fr ? (BF.rows || []).filter(function(r){ return r.lv === 'TO'; }) : tos27(BF.team), G = TO.map(function(o){ return { o: o, k: [] }; });
     KS.forEach(function(r){ var id = String(r.oid || ''), x = G.filter(function(z){ return z.o && String(z.o.id) === id; })[0]; if(!x && id && id !== '0'){ var ob = DATA.filter(function(d){ return String(d.id) === id; })[0]; if(ob){ x = { o: ob, k: [] }; G.push(x); } } if(!x) x = G[0]; if(!x){ x = { o: null, k: [] }; G.push(x); } x.k.push(r); });
@@ -8190,16 +8209,19 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
       g.forEach(function(r){
         var ln = r.links || [], one = function(c){ var k = co27(c); return '<div class="up1" title="' + (k ? X27(k) : '') + '">↳ <b>' + E27(c) + '</b> ' + (k && k.label === r.label ? '<span class="sm">' + L3('Same wording as the company KR — rewrite as your share', '전사 문장 그대로 — 우리 팀 몫으로 다시 쓰기', 'Giống KR công ty — hãy viết lại theo phần của nhóm') + '</span>' : (k ? X27(k) : '')) + '</div>'; };
         var up = !ln.length ? '<div class="up1">↳ ' + L3("Team's own KR", '팀이 따로 세운 KR', 'KR riêng của nhóm') + '</div>' : ln.length === 1 ? one(ln[0]) : '<details class="up2"><summary>↳ ' + ln.map(function(c){ return '<span title="' + (co27(c) ? X27(co27(c)) : '') + '">' + E27(c) + '</span>'; }).join('') + '<u>' + L3('show', '문장 보기', 'xem') + '</u></summary>' + ln.map(one).join('') + '</details>';
-        var ks = rows.filter(function(x){ return x.pid === r.id && x.lv === 'IN'; }).sort(function(p, q){ return (p.status === 'Done') - (q.status === 'Done'); }).map(function(x){
-          var dn = x.status === 'Done', dd = dn ? String(x.doneAt || '').slice(5) : String(x.period || '').split('~').pop().slice(5), od = !dn && /^\d\d\/\d\d$/.test(dd) && parseDate(x.period, true) && parseDate(x.period, true) < new Date(new Date().setHours(0, 0, 0, 0));
-          return '<div class="td' + (dn ? ' dn' : od ? ' od' : '') + '">' + (dn ? '<i>✓ ' + L3('Done', '완료', 'Xong') + (dd ? ' ' + E27(dd) : '') + '</i>' : '☐') + ' <span class="tx">' + X27(x) + '</span> <span>' + E27(x.pic) + (!dn && /^\d\d\/\d\d$/.test(dd) ? ' · ' + L3('due ', '기한 ', 'hạn ') + E27(dd) : '') + '</span></div>'; }).join('');
-        var kn = rows.filter(function(x){ return x.pid === r.id && x.lv === 'IN'; }), kd = kn.filter(function(x){ return x.status === 'Done'; }).length; if(kn.length) ks = '<div class="tdc">' + L3('Initiatives ', '이니셔티브 ', 'Sáng kiến ') + '<b>' + kd + '/' + kn.length + '</b> ' + L3('done', '완료', 'xong') + '</div>' + ks;
+        var ks = kidsH(r.id);
         var me = fr ? (r.memo || '') : (MEMO27[BF.pkey + '|' + r.id] || ''), d = DATA.filter(function(x){ return x.id === r.id; })[0] || r;
-        h += '<tr class="' + (r.kty === 'Y' ? 'yk' : 'qk') + '"><td>' + kb27(r) + cmt27(r.cmt) + '<b>' + X27(r) + '</b>' + up + ks + '</td><td>' + (E27(r.pic) || no) + '</td><td>' + (E27(tv27(r.tv) || (r.target && r.target !== '0' ? r.target : '')) || no) + '</td><td>'
+        h += '<tr class="' + (r.kty === 'Y' ? 'yk' : 'qk') + '"><td>' + tl(r.id) + kb27(r) + cmt27(r.cmt) + '<b>' + X27(r) + '</b>' + up + ks + '</td><td>' + (E27(r.pic) || no) + '</td><td>' + (E27(tv27(r.tv) || (r.target && r.target !== '0' ? r.target : '')) || no) + '</td><td>'
           + (fr ? E27(r.actual) : '<input value="' + E27(r.actual) + '" placeholder="—" onchange="act27(' + r.id + ',this.value)"' + dis + '>') + '</td><td>' + (String(r.actual) === '' ? '—' : bfBar(r.target, r.actual, r)) + '</td><td>'
           + (fr ? conf27(r.conf) : confCell(d).replace('cycleConf(', 'cf27(')) + '</td><td>' + (fr ? E27(me) : '<input value="' + E27(me) + '" oninput="MEMO27[BF.pkey+\'|' + r.id + '\']=this.value"' + dis + '>') + (pm[r.id] ? '<div class="pv">' + L3('Last time · ', '지난번 · ', 'Lần trước · ') + E27(pm[r.id]) + '</div>' : '') + '</td></tr>';
       });
     });
+    /* 아직 팀 KR 에 안 붙인 프로젝트 — KR 표에서 빠지지 않게 맨 아래에 */
+    var ids = {}; rows.forEach(function(x){ ids[x.id] = 1; }); var loose = rows.filter(function(x){ return x.lv === 'IN' && !ids[x.pid] && (kin(x.id).length || pbOn(DATA.filter(function(d){ return d.id === x.id; })[0] || x)); });
+    if(loose.length){
+      h += '<tr class="go lo"><td colspan="7">' + L3('Projects not linked to a team KR', '아직 팀 KR에 안 붙인 프로젝트', 'Dự án chưa gắn vào KR nhóm') + '<span>' + loose.length + '</span></td></tr>';
+      loose.forEach(function(p){ var c = kin(p.id); h += '<tr class="qk"><td colspan="2">' + tl(p.id) + '<b class="b27 P">' + L3('Project', '프로젝트', 'Dự án') + '</b><b>' + X27(p) + '</b>' + cnt(c) + srt(c).map(line).join('') + '</td><td colspan="5" style="color:#5B6778">' + E27(p.pic) + '</td></tr>'; });
+    }
     return h + '</tbody></table>';
   };
   var _p = bfPick;
@@ -8211,12 +8233,14 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
   bfOpen = async function(){ if(is27() && !BF._s27){ BF._s27 = 1; BF.scope = 'team'; document.getElementById('bfScopeC').className = ''; document.getElementById('bfScopeT').className = 'on'; document.getElementById('bfTeam').style.display = ''; } await _o.apply(this, arguments); };
   var _b = bfRender;
   bfRender = function(){
+    if(is27()) BF.insAll = true;      // 2027 은 이니셔티브를 접지 않는다 — 끝난 것이 잘려 안 보였다
     _b.apply(this, arguments); var b = document.getElementById('bfBody'); if(b) b.classList.remove('wide27'); if(!is27() || BF.scope !== 'team') return; if(!b) return;
     /* 두 화면: 왼쪽 = 그 팀의 달성 사항(O → KR 표), 오른쪽 = 피드백·요청·경영자 피드백·저장 (12/18 실장님) */
     var cd = b.querySelector('.bf-card');
     if(cd && cd.querySelector('.f27')){
       var sp = document.createElement('div'), L = document.createElement('div'), Rr = document.createElement('div'); sp.className = 'sp27'; L.className = 'spL'; Rr.className = 'spR';
       [].slice.call(cd.children).forEach(function(c){ if(c.classList.contains('bf-cardhead')) return; (c.querySelector('.f27') || (!c.querySelector('textarea') && !c.classList.contains('bf-foot') && !c.classList.contains('bf-exec')) ? L : Rr).appendChild(c); });
+      var th = Object.keys(_pbSel).length ? pbTimelineHtml() : ''; var tw = document.createElement('div'); tw.className = 'tlw27'; tw.innerHTML = th ? '<div class="tlh27"><b>' + L3('Timeline', '타임라인', 'Dòng thời gian') + '</b><button onclick="_pbSel={};keep27(bfRender)">' + L3('Clear', '모두 빼기', 'Bỏ hết') + '</button></div>' + th : '<div class="tlh27 e">' + L3('Tick a KR or project above to see its timeline here.', '위에서 KR·프로젝트 앞 칸을 체크하면 여기에 타임라인이 나옵니다.', 'Chọn ô trước KR hoặc dự án ở trên để xem dòng thời gian tại đây.') + '</div>'; tw.addEventListener('click', function(e){ if(e.target.closest('input,button,[onclick]') && !e.target.closest('.tlh27')) setTimeout(function(){ keep27(bfRender); }, 60); }); L.appendChild(tw);
       sp.appendChild(L); sp.appendChild(Rr); cd.appendChild(sp); b.classList.add('wide27'); setTimeout(fit27, 0);
     } var n = b.querySelector('.bf-note'); if(n) n.style.display = 'none';
     var ts = teams27(), i = ts.indexOf(BF.team), no = TORD27.filter(function(x){ return ts.indexOf(x) < 0; }), e = document.createElement('div'); e.className = 'strip27';
