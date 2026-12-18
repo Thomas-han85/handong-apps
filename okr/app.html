@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-2";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-3";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -794,6 +794,14 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
 #tableBody .fl{cursor:pointer}#tableBody .fl:hover{outline:2px solid #F5A623;outline-offset:1px}
 .og27>.pb-sh{background:#E6EAF0;color:#1A2433;border-radius:7px;padding:6px 10px;border-left:0}.og27>.pb-sh b{color:#1A2433}.og27>.pb-sh .ob{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 6px;font-size:11px}.og27>.pb-sh .pb-edit{cursor:pointer;color:#5B6778;padding:0 4px}.og27>.pb-sh .pb-edit:hover{color:#1565C0}.ren27{font:inherit;font-weight:700;flex:1;max-width:760px;padding:3px 8px;border:1px solid #1565C0;border-radius:5px;background:#fff;color:#1A2433}
 .f27 tr.go td{background:#0D2137;color:#fff;font-weight:700;font-size:13px;padding:8px 12px}.f27 tr.go b{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 7px;margin-right:8px;font-size:11px}.f27 tr.go span{float:right;font-size:11.5px;color:#C9D8E8}.f27 tr.go small{color:#FFD48A}
+@media screen and (min-width:1100px){
+#bfBody.wide27{max-width:none}
+.sp27{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);align-items:start}
+.sp27 .spL{min-width:0;border-right:2px solid var(--border)}
+.sp27 .spR{position:sticky;top:calc(var(--th-top,97px) + 6px);max-height:calc(100vh - var(--th-top,97px) - 16px);overflow:auto;background:#FAFBFD}
+.sp27 .spR .bf-w2{grid-template-columns:1fr}.sp27 .spR .bf-sec:first-child{border-top:0}.sp27 .spR .bf-ta{min-height:110px}
+.sp27 .f27 td:first-child{width:40%}.sp27 .f27 td:nth-child(6),.sp27 .f27 td:nth-child(6) *{white-space:nowrap}.sp27 .f27 th:nth-child(6){width:64px!important}.sp27 .f27 th:nth-child(2),.sp27 .f27 th:nth-child(3){width:84px!important}.sp27 .f27 th:nth-child(4){width:64px!important}.sp27 .f27 th:nth-child(5){width:70px!important}
+}
 </style>
 </head>
 <body>
@@ -8193,7 +8201,14 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
   bfOpen = async function(){ if(is27() && !BF._s27){ BF._s27 = 1; BF.scope = 'team'; document.getElementById('bfScopeC').className = ''; document.getElementById('bfScopeT').className = 'on'; document.getElementById('bfTeam').style.display = ''; } await _o.apply(this, arguments); };
   var _b = bfRender;
   bfRender = function(){
-    _b.apply(this, arguments); if(!is27() || BF.scope !== 'team') return; var b = document.getElementById('bfBody'); if(!b) return; var n = b.querySelector('.bf-note'); if(n) n.style.display = 'none';
+    _b.apply(this, arguments); var b = document.getElementById('bfBody'); if(b) b.classList.remove('wide27'); if(!is27() || BF.scope !== 'team') return; if(!b) return;
+    /* 두 화면: 왼쪽 = 그 팀의 달성 사항(O → KR 표), 오른쪽 = 피드백·요청·경영자 피드백·저장 (12/18 실장님) */
+    var cd = b.querySelector('.bf-card');
+    if(cd && cd.querySelector('.f27')){
+      var sp = document.createElement('div'), L = document.createElement('div'), Rr = document.createElement('div'); sp.className = 'sp27'; L.className = 'spL'; Rr.className = 'spR';
+      [].slice.call(cd.children).forEach(function(c){ if(c.classList.contains('bf-cardhead')) return; (c.querySelector('.f27') || (!c.querySelector('textarea') && !c.classList.contains('bf-foot') && !c.classList.contains('bf-exec')) ? L : Rr).appendChild(c); });
+      sp.appendChild(L); sp.appendChild(Rr); cd.appendChild(sp); b.classList.add('wide27');
+    } var n = b.querySelector('.bf-note'); if(n) n.style.display = 'none';
     var ts = teams27(), i = ts.indexOf(BF.team), no = TORD27.filter(function(x){ return ts.indexOf(x) < 0; }), e = document.createElement('div'); e.className = 'strip27';
     function done(x){ var c = BF.cards && BF.cards['team::' + x + '::' + BF.pkey]; return c && c.updatedAt; }
     function bt(x, l, c){ return '<button class="' + (c || '') + '" data-t="' + E27(x) + '">' + l + '</button>'; }
