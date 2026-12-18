@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-3";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-4";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -795,11 +795,14 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
 .og27>.pb-sh{background:#E6EAF0;color:#1A2433;border-radius:7px;padding:6px 10px;border-left:0}.og27>.pb-sh b{color:#1A2433}.og27>.pb-sh .ob{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 6px;font-size:11px}.og27>.pb-sh .pb-edit{cursor:pointer;color:#5B6778;padding:0 4px}.og27>.pb-sh .pb-edit:hover{color:#1565C0}.ren27{font:inherit;font-weight:700;flex:1;max-width:760px;padding:3px 8px;border:1px solid #1565C0;border-radius:5px;background:#fff;color:#1A2433}
 .f27 tr.go td{background:#0D2137;color:#fff;font-weight:700;font-size:13px;padding:8px 12px}.f27 tr.go b{background:#F5A623;color:#0D2137;border-radius:3px;padding:0 7px;margin-right:8px;font-size:11px}.f27 tr.go span{float:right;font-size:11.5px;color:#C9D8E8}.f27 tr.go small{color:#FFD48A}
 @media screen and (min-width:1100px){
-#bfBody.wide27{max-width:none}
-.sp27{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);align-items:start}
-.sp27 .spL{min-width:0;border-right:2px solid var(--border)}
-.sp27 .spR{position:sticky;top:calc(var(--th-top,97px) + 6px);max-height:calc(100vh - var(--th-top,97px) - 16px);overflow:auto;background:#FAFBFD}
+#bfBody.wide27{max-width:none;padding-bottom:8px}
+#bfBody.wide27 .bf-card{overflow:hidden}
+.sp27{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);border-top:1px solid var(--border)}
+.sp27 .spL,.sp27 .spR{min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#C3CCDA transparent}
+.sp27 .spL{border-right:2px solid var(--border)}.sp27 .spR{background:#FAFBFD}
+.sp27 .spL .bf-sec{overflow:visible;border-top:0}.sp27 .spL .f27 thead th{position:sticky;top:0;z-index:2;background:#EEF2F6}
 .sp27 .spR .bf-w2{grid-template-columns:1fr}.sp27 .spR .bf-sec:first-child{border-top:0}.sp27 .spR .bf-ta{min-height:110px}
+.sp27 .spR .bf-foot{position:sticky;bottom:0}
 .sp27 .f27 td:first-child{width:40%}.sp27 .f27 td:nth-child(6),.sp27 .f27 td:nth-child(6) *{white-space:nowrap}.sp27 .f27 th:nth-child(6){width:64px!important}.sp27 .f27 th:nth-child(2),.sp27 .f27 th:nth-child(3){width:84px!important}.sp27 .f27 th:nth-child(4){width:64px!important}.sp27 .f27 th:nth-child(5){width:70px!important}
 }
 </style>
@@ -8158,13 +8161,16 @@ function v27(v){ V27 = v; [].forEach.call(document.querySelectorAll('.v27seg but
 
 /* ── 팀별 피드백 (부스팅) ── */
 var MEMO27 = {};
-function keep27(fn){ var v = {}; ['bfFb', 'bfFf', 'bfAsk', 'bfExec'].forEach(function(i){ var e = document.getElementById(i); if(e) v[i] = e.value; }); fn(); Object.keys(v).forEach(function(i){ var e = document.getElementById(i); if(e) e.value = v[i]; }); }
+function keep27(fn){ var _l = document.querySelector('.sp27 .spL'), _r = document.querySelector('.sp27 .spR'), _sl = _l ? _l.scrollTop : 0, _sr = _r ? _r.scrollTop : 0; setTimeout(function(){ var l = document.querySelector('.sp27 .spL'), r = document.querySelector('.sp27 .spR'); if(l) l.scrollTop = _sl; if(r) r.scrollTop = _sr; }, 30); var v = {}; ['bfFb', 'bfFf', 'bfAsk', 'bfExec'].forEach(function(i){ var e = document.getElementById(i); if(e) v[i] = e.value; }); fn(); Object.keys(v).forEach(function(i){ var e = document.getElementById(i); if(e) e.value = v[i]; }); }
 async function act27(id, v){
   var d = DATA.filter(function(x){ return x.id === id; })[0]; if(!d) return; var sn = snapItem(d);
   v = String(v).trim(); var n = parseFloat(v.replace(/,/g, '')); d.actual = v === '' ? '' : (isFinite(n) ? n : v);
   if(d.actual !== '' && d.status === 'Not Started') d.status = 'In Progress';
   if(!(await nasUpdateItem(d))){ restoreItem(d, sn); saveFailToast(); } saveData(); keep27(bfRender);
 }
+/* 부스팅 두 화면: 팀 카드처럼 화면 높이에 맞추고 칸마다 따로 스크롤 */
+function fit27(){ var sp = document.querySelector('#bfBody.wide27 .sp27'); if(!sp || window.innerWidth < 1100){ if(sp) sp.style.height = ''; return; } var y = window.scrollY; window.scrollTo(0, 0); sp.style.height = Math.max(380, window.innerHeight - sp.getBoundingClientRect().top - 10) + 'px'; if(y) window.scrollTo(0, y); }
+window.addEventListener('resize', fit27);
 async function cf27(id){ await cycleConf(id); keep27(bfRender); }
 function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s.options, function(o){ return o.value === tm; })) s.add(new Option(tm, tm)); s.value = tm; BF.team = tm; bfRender(); window.scrollTo(0, 0); }
 (function(){
@@ -8207,7 +8213,7 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
     if(cd && cd.querySelector('.f27')){
       var sp = document.createElement('div'), L = document.createElement('div'), Rr = document.createElement('div'); sp.className = 'sp27'; L.className = 'spL'; Rr.className = 'spR';
       [].slice.call(cd.children).forEach(function(c){ if(c.classList.contains('bf-cardhead')) return; (c.querySelector('.f27') || (!c.querySelector('textarea') && !c.classList.contains('bf-foot') && !c.classList.contains('bf-exec')) ? L : Rr).appendChild(c); });
-      sp.appendChild(L); sp.appendChild(Rr); cd.appendChild(sp); b.classList.add('wide27');
+      sp.appendChild(L); sp.appendChild(Rr); cd.appendChild(sp); b.classList.add('wide27'); setTimeout(fit27, 0);
     } var n = b.querySelector('.bf-note'); if(n) n.style.display = 'none';
     var ts = teams27(), i = ts.indexOf(BF.team), no = TORD27.filter(function(x){ return ts.indexOf(x) < 0; }), e = document.createElement('div'); e.className = 'strip27';
     function done(x){ var c = BF.cards && BF.cards['team::' + x + '::' + BF.pkey]; return c && c.updatedAt; }
@@ -8298,6 +8304,7 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     _m.apply(this, arguments); var el = document.getElementById('matrixContent'), p = whoPic(); if(!el || !p) return;
     if(!is27()){ carryUi(el); return; }
     function me(x){ return pbHas(x, p); }
+    var cap = el.querySelector('#todayBox .cap') || el.querySelector('.cap'), pw = el.querySelector('.pb-wrap'); if(cap && pw && (cap.compareDocumentPosition(pw) & 4)) pw.parentNode.insertBefore(cap, pw.nextSibling);      // 입력줄은 프로젝트 아래, 할 일 목록 바로 위 (12/18)
     var ph = document.getElementById('todayIn'), pq = document.getElementById('pbQ'); if(pq) pq.placeholder = '🔍 ' + L3('Search projects & initiatives', '프로젝트·이니셔티브 검색', 'Tìm dự án & sáng kiến');
     el.querySelectorAll('.pb-meta > .pb-idle').forEach(function(x){ if(/^(no to-dos|할 일 없음|chưa có việc)$/.test(x.textContent)) x.textContent = L3('no initiatives', '이니셔티브 없음', 'chưa có sáng kiến'); });
     var ts = teams27().filter(function(x){ return DATA.some(function(d){ return d.team === x && (d.lv === 'TK' || d.lv === 'IN') && me(d.pic); }) || (p === myPicName() && (AUTH.user.teams || []).indexOf(x) >= 0); });
@@ -8544,7 +8551,7 @@ window.tcFlush = async function(){ var v = document.getElementById('team27View')
   var _sl = setLang;
   setLang = function(){ var r = _sl.apply(this, arguments); try{ yrUi(); if(last === 'all5') r5(); if(last === 'dash27') rd27(); if(last === 'team27') rt27(); }catch(e){} return r; };
   var _rp = nasRepaint;
-  var _ta = trApply; trApply = function(){ _ta.apply(this, arguments); try{ if(last === 'all5') r5(); }catch(e){} };   // 번역이 도착하면 한눈에 보기도 다시
+  var _ta = trApply; trApply = function(){ _ta.apply(this, arguments); try{ if(last === 'all5') r5(); if(last === 'team27'){ var f = document.getElementById('team27View').firstChild; if(f && f.contentWindow.tcLang) f.contentWindow.tcLang(); } }catch(e){} };   // 번역이 도착하면 한눈에 보기도 다시
   nasRepaint = function(){ _rp.apply(this, arguments); if(last === 'all5') r5(); if(last === 'team27'){ var f = document.getElementById('team27View').firstChild; if(f && f.contentWindow.tcRefresh) f.contentWindow.tcRefresh(); } };
   window.addEventListener('resize', function(){ if(last === 'all5' && W5 === 1) wire5(); if(last === 'dash27') rd27(); if(last === 'team27') rt27(); });
   /* 관리자 화면 — 팀 신청 · 계기판 등급 · 2027 공개 범위 */
@@ -8656,6 +8663,7 @@ html.emb .top{display:none}html.emb .bar{top:0}html.emb .wrap{height:calc(100vh 
 .low{color:#fff!important;background:transparent!important;border-color:#8FA9C4!important;white-space:nowrap}.lw{padding:6px 4px;border-top:1px solid var(--bl);cursor:pointer}.lw:hover{background:#EEF3FA}.tc u{text-decoration:none;background:var(--gold);color:var(--navy);border-radius:3px;padding:0 3px;margin-left:3px}.ro9 .low{display:none!important}
 .kr .ak1{background:var(--navy);color:#fff;border-color:var(--navy)}.kr .ao1{background:var(--gold);color:var(--navy);border-color:var(--gold);margin-left:3px}
 .n .kb{cursor:pointer}.n .kb:hover{outline:2px solid var(--gold)}.ro9 .n .kb{pointer-events:none}
+.trh{margin:3px 0 0 20px;font-size:11.5px;color:#1B3F8F}.trh.o{margin:0;padding:5px 12px 0;font-weight:600}
 </style><script>if(window.self!==window.top)document.documentElement.className='emb'<\/script></head><body>
 <div class="top"><span class="brand">HANDONG</span><div class="nav"><span style="cursor:pointer" onclick="location.href=encodeURI('13_2027 OKR 통합 시연판.html')">OKR List</span><span class="on">Team Card</span><span style="cursor:pointer" onclick="location.href=encodeURI('13_2027 OKR 통합 시연판.html')">My Tasks</span></div><span class="draft">시안 · 저장은 이 브라우저에만</span></div>
 <div class="bar">
@@ -8708,6 +8716,9 @@ function tcSave(){ clearTimeout(_t); var ks=Object.keys(DIRTY); DIRTY={};
 function typing(){var e=document.activeElement; return !!(e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&e.type!=='checkbox')}
 function tcRefresh(){ lang9(); if(BUSY||Object.keys(DIRTY).length||typing()||document.getElementById('pk')) return; DB={};BASE={};reco();renderT() }
 window.tcSave=tcSave; window.tcRefresh=tcRefresh;
+/* 번역이 도착하면: 왼쪽 전사 OKR 과 입력칸 아래 번역 줄만 다시 (쓰던 글은 그대로) */
+window.tcLang=function(){ reco(); renderCo(); [].forEach.call(document.querySelectorAll('.trh'),function(e){var v=B.tl(e.dataset.s); e.textContent=v; e.style.display=(v&&v!==e.dataset.s)?'':'none'}); lang9() };
+function trh(s,c){var v=B.tl(s); return '<div class="trh '+(c||'')+'" data-raw data-s="'+esc(s)+'"'+(v&&v!==s?'':' style="display:none"')+'>'+esc(v)+'</div>'}
 var _ft; function flash(m){var e=document.getElementById('fl'); if(!e){e=document.createElement('div');e.id='fl';document.body.appendChild(e)} e.textContent=/^O\d/.test(m)?m.slice(0,2)+LX(m.slice(2)):LX(m); e.className='on'; clearTimeout(_ft); _ft=setTimeout(function(){e.className=''},3600)}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function tag(c){return c==='C'?'<span class="tg c">확약</span>':'<span class="tg s">도전</span>'}
@@ -8760,7 +8771,7 @@ function renderT(){
  function one(k){ var i=s.krs.indexOf(k), n=s.inis.filter(function(x){return x.kid===k.id}).length;
   var links=(k.links||[]).map(function(l){return '<span class="chip" title="눌러서 연결 빼기" onclick="unlink('+i+',\''+l+'\')">'+l+'</span>'}).join('');
   return '<div class="tkr '+(k.y||'Q')+'" data-k="'+k.id+'" draggable="true" ondragstart="drag(event,\''+k.id+'\')" ondragover="over(event,this)" ondragleave="this.classList.remove(\'drop\')" ondrop="dropK(event,this,'+i+',\''+k.oid+'\')">'
-   +'<div class="r1"><span class="grip" title="끌어서 다른 오브젝티브로 옮기기">⠿</span><span class="n">'+lab(k)+'</span><input class="kin" value="'+esc(k.t)+'" placeholder="결과로 쓰기 (예: 물량 기반 검토 현장 0 → 3곳)" oninput="S().krs['+i+'].t=this.value;save()"><span class="del" title="이 KR 지우기" onclick="delKR('+i+')">✕</span></div>'
+   +'<div class="r1"><span class="grip" title="끌어서 다른 오브젝티브로 옮기기">⠿</span><span class="n">'+lab(k)+'</span><input class="kin" value="'+esc(k.t)+'" placeholder="결과로 쓰기 (예: 물량 기반 검토 현장 0 → 3곳)" oninput="S().krs['+i+'].t=this.value;save()"><span class="del" title="이 KR 지우기" onclick="delKR('+i+')">✕</span></div>'+trh(k.t)
    +'<div class="r2"><span class="tog" onclick="tog('+i+')"><span class="c'+(k.c==='C'?' on':'')+'">확약</span><span class="s'+(k.c==='S'?' on':'')+'">도전</span></span>'
    +'<label>목표 <input class="'+(k.v?'':'mt')+'" style="width:84px" value="'+esc(k.v)+'" oninput="S().krs['+i+'].v=this.value;save()" placeholder="예: 3곳"></label>'
    +'<label>책임자 <input class="'+(k.p?'':'mt')+'" style="width:100px" list="mlist" value="'+esc(k.p)+'" oninput="S().krs['+i+'].p=this.value;save()" placeholder="1명"></label>'
@@ -8771,7 +8782,7 @@ function renderT(){
   var ks=s.krs.filter(function(k){return k.oid===o.id}), y=ks.filter(function(k){return (k.y||'Q')==='Y'}), z=ks.filter(function(k){return (k.y||'Q')==='Q'}), ot=B.others(curTeam(),o.id,q), sh=SHUT[o.id];
   return '<section class="obj'+(o.id===CUR?' cur':'')+(o.own?'':' ext')+'" data-o="'+o.id+'" onmousedown="setCur(\''+o.id+'\')" ondragover="over(event,this)" ondragleave="this.classList.remove(\'drop\')" ondrop="dropO(event,this,\''+o.id+'\')">'
    +'<div class="obh"><span class="car" onclick="SHUT[\''+o.id+'\']=!SHUT[\''+o.id+'\'];renderT()">'+(sh?'▸':'▾')+'</span><span class="lvb">O'+(j+1)+'</span><input class="oin"'+(o.own?'':' data-ext')+' value="'+esc(o.t)+'" placeholder="한 문장으로, 방향만. 숫자는 아래 KR 에 (예: AI로 적산이 빠르고 정확해진다)" oninput="S().objs['+j+'].t=this.value;save()"><span class="kc">KR '+(ks.length+ot.length)+'</span>'+(o.own&&s.objs.length>1?'<span class="mini low" title="이 오브젝티브를 다른 오브젝티브 밑의 KR 로 되돌립니다" onclick="lowPick(\''+o.id+'\',this)">KR로 ↓</span>':'')+(o.own?'<span class="del" title="이 오브젝티브 지우기" onclick="delObj(\''+o.id+'\')">✕</span>':'')+'</div>'
-   +'<div class="cot">'+(o.own?(o.co.length?'공동: '+o.co.map(function(x){return '<b data-raw>'+esc(x)+'</b>'}).join(' '):'')+' <span class="mini" onclick="pickCo(\''+o.id+'\',this)">+ 공동 팀</span>'+((o.links||[]).length?' &nbsp;전사 KR '+o.links.map(function(l){return '<span class="chip" title="눌러서 연결 빼기" onclick="unlinkO(\''+o.id+'\',\''+l+'\')">'+l+'</span>'}).join(' '):''):'<b data-raw>'+esc(o.by)+'</b> <span>팀이 주관하는 공동 오브젝티브입니다. 우리 팀이 맡을 KR 만 적으면 됩니다.</span>')+'</div>'
+   +trh(o.t,'o')+'<div class="cot">'+(o.own?(o.co.length?'공동: '+o.co.map(function(x){return '<b data-raw>'+esc(x)+'</b>'}).join(' '):'')+' <span class="mini" onclick="pickCo(\''+o.id+'\',this)">+ 공동 팀</span>'+((o.links||[]).length?' &nbsp;전사 KR '+o.links.map(function(l){return '<span class="chip" title="눌러서 연결 빼기" onclick="unlinkO(\''+o.id+'\',\''+l+'\')">'+l+'</span>'}).join(' '):''):'<b data-raw>'+esc(o.by)+'</b> <span>팀이 주관하는 공동 오브젝티브입니다. 우리 팀이 맡을 KR 만 적으면 됩니다.</span>')+'</div>'
    +(sh?'':y.map(one).join('')+z.map(one).join('')+(ks.length?'':'<div class="emp">아직 KR 이 없습니다. 왼쪽 전사 KR 을 누르거나 아래에서 직접 추가하세요.</div>')
     +(ot.length?'<div class="oth">'+ot.map(function(k){return '<div><b data-raw>'+esc(k.team)+'</b><span data-raw>'+esc(B.tl(k.label))+'</span><em data-raw>'+esc(B.tv(k.tv)||'')+'</em></div>'}).join('')+'</div>':'')
     +'<div class="ak"><button class="btn" onclick="addKR(\'Y\',\''+o.id+'\')">+ 연간 KR</button><button class="btn" onclick="addKR(\'Q\',\''+o.id+'\')">+ '+q.slice(-1)+'분기 KR</button></div>')+'</section>' }).join('');
