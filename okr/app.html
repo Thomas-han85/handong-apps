@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-10";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-11";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -830,6 +830,7 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
     <div class="nav-item" id="nav5" data-y27 style="display:none" onclick="setTab('all5',this)"></div>
     <div class="nav-item" id="navD" style="display:none" onclick="setTab('dash27',this)"></div>
     <div class="nav-item" onclick="setTab('sched',this)" data-i18n="navSched">Meeting Slots</div>
+    <div class="nav-item" id="navG" style="display:none" onclick="setTab('guide27',this)"></div>
   </div>
   <div class="nav-right">
     <div class="lang-sw" id="yrSw" style="display:none"><button class="lang-btn on" data-y="2026" onclick="yrSet(2026)">2026</button><button class="lang-btn" data-y="2027" onclick="yrSet(2027)">2027</button></div>
@@ -971,6 +972,7 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
 <div id="all5" style="display:none"></div>
 <div id="dash27" style="display:none"></div>
 <div id="team27View" style="display:none"></div>
+<div id="guide27" style="display:none"></div>
 <div id="listView">
   <div class="summary-wrap" id="summaryBar"></div>
   <div class="table-wrap">
@@ -8059,10 +8061,11 @@ function yrUi(){
   var w = document.getElementById('yrSw'); if(w){ w.style.display = can27() ? '' : 'none'; [].forEach.call(w.children, function(b){ b.className = 'lang-btn' + (String(YR) === b.dataset.y ? ' on' : ''); }); }
   [].forEach.call(document.querySelectorAll('[data-y27]'), function(e){ e.style.display = is27() ? '' : 'none'; });
   var fl = document.querySelector('#filterLevel option[value="TD"]') || [].filter.call(document.querySelectorAll('#filterLevel option'), function(o){ return o.textContent.trim() === 'TD'; })[0]; if(fl){ fl.hidden = fl.disabled = is27(); if(is27() && fl.selected) document.getElementById('filterLevel').value = ''; }
-  var d = document.getElementById('navD'); if(d) d.style.display = (AUTH.user && (AUTH.user.dash || []).length) ? '' : 'none';
+  var gd = document.getElementById('navG'); if(gd) gd.style.display = (can27() && ((AUTH.user && AUTH.user.dash) || []).indexOf('guide_27') >= 0) ? '' : 'none';
+  var d = document.getElementById('navD'); if(d) d.style.display = (AUTH.user && (AUTH.user.dash || []).some(function(k){ return k.indexOf('guide_') !== 0; })) ? '' : 'none';
   var b = document.querySelector('[data-i18n="navBoost"]'); if(b) b.style.display = is27() ? '' : 'none';
   var v = document.querySelector('.v27seg'); if(v) v.style.display = is27() ? '' : 'none';
-  [['nav5', L3('OKR at a glance', 'OKR 한눈에 보기', 'Tổng quan OKR')], ['navD', L3('Dashboard', '계기판', 'Bảng chỉ số')], ['navT', L3('Team card', '팀 카드 입력', 'Thẻ nhóm')]].forEach(function(x){ var e = document.getElementById(x[0]); if(e) e.textContent = x[1]; });
+  [['nav5', L3('OKR at a glance', 'OKR 한눈에 보기', 'Tổng quan OKR')], ['navD', L3('Dashboard', '계기판', 'Bảng chỉ số')], ['navT', L3('Team card', '팀 카드 입력', 'Thẻ nhóm')], ['navG', L3('❓ Guide', '❓ 사용 안내', '❓ Hướng dẫn')]].forEach(function(x){ var e = document.getElementById(x[0]); if(e) e.textContent = x[1]; });
   var s = document.querySelectorAll('.v27seg button'); if(s.length){ s[0].textContent = L3('By company', '전사 기준', 'Theo công ty'); s[1].textContent = L3('By team', '팀 기준', 'Theo nhóm'); }
 }
 (function(){ var _u = updateUserBtn; updateUserBtn = function(){ _u.apply(this, arguments); if(is27() && !can27()) YR = 2026; yrUi(); }; })();
@@ -8494,7 +8497,7 @@ function dk27(k){ DK27 = k; rd27(); }
 function dm27(m){ DM27 = m; rd27(); }
 function dsend27(f){ try{ f.contentWindow.postMessage({ k: 'dash27', lang: currentLang, theme: DD27 ? 'dark' : 'light', tab: f.dataset.g === 'sum' ? DK27 : '' }, '*'); }catch(e){} }
 async function rd27(){
-  var v = document.getElementById('dash27'); if(!v) return; var ks = (AUTH.user && AUTH.user.dash) || [], has = function(g, m){ return ks.indexOf(g + '_' + m) >= 0; };
+  var v = document.getElementById('dash27'); if(!v) return; var ks = ((AUTH.user && AUTH.user.dash) || []).filter(function(k){ return k.indexOf('guide_') !== 0; }), has = function(g, m){ return ks.indexOf(g + '_' + m) >= 0; };
   var ms = ks.map(function(k){ return k.split('_')[1]; }).filter(function(x, i, a){ return a.indexOf(x) === i && !(x.length === 6 && a.some(function(y){ return y.length === 6 && y.slice(0, 4) === x.slice(0, 4) && y > x; })); }).sort(function(a, b){ return (b + '00').slice(0, 6) < (a + '00').slice(0, 6) ? -1 : 1; }); if(!ms.length){ v.innerHTML = ''; return; }
   if(ms.indexOf(DM27) < 0) DM27 = ms[0];
   var ts = DT27.filter(function(x){ return ms.some(function(m){ return has(x[1], m); }); }), cur = ts.filter(function(x){ return x[0] === DK27 && has(x[1], DM27); })[0] || ts.filter(function(x){ return has(x[1], DM27); })[0]; if(!cur) return; DK27 = cur[0];
@@ -8510,6 +8513,15 @@ async function rd27(){
   f.style.background = DD27 ? '#101A26' : '#fff'; f.style.display = 'block'; f.style.height = (window.innerHeight - box.getBoundingClientRect().top - 4) + 'px'; dsend27(f);
 }
 
+/* ── 사용 안내 ── 화면 그림에 회사 자료가 있어 앱(공개 저장소)에 넣지 않고 서버에서 로그인한 사람에게만 내준다 */
+var GH27 = '';
+async function rg27(){
+  var v = document.getElementById('guide27'); if(!v) return; var f = v.firstChild;
+  if(!f){ f = document.createElement('iframe'); f.style.cssText = 'display:block;width:100%;border:0;background:#F0F4F8'; f.onload = function(){ try{ f.contentWindow.postMessage({ k: 'guide27', lang: currentLang }, '*'); }catch(e){} }; v.appendChild(f);
+    try{ GH27 = GH27 || (await okrApi('dash_get', { key: 'guide_27' })).html; f.srcdoc = GH27; }catch(e){ f.remove(); v.innerHTML = '<p style="padding:30px;color:#5B6778">' + L3('The guide is not available yet.', '안내를 아직 불러올 수 없습니다.', 'Chưa tải được hướng dẫn.') + '</p>'; return; } }
+  else { try{ f.contentWindow.postMessage({ k: 'guide27', lang: currentLang }, '*'); }catch(e){} }
+  f.style.height = (window.innerHeight - v.getBoundingClientRect().top - 2) + 'px';
+}
 /* ── 팀 카드 입력 ── 안쪽 화면(tc27)이 부르는 다리. 저장은 항목 하나씩 서버로 */
 var _accNames = [];
 async function accNames27(){ if(_accNames.length) return; try{ _accNames = (await okrApi('user_names', {})).names || []; }catch(e){} }
@@ -8586,14 +8598,14 @@ window.tcFlush = async function(){ var v = document.getElementById('team27View')
   setTab = function(tab, el){
     if(last === 'team27' && tab !== 'team27') window.tcFlush().then(function(){ renderTable(); if(tab === 'matrix') renderMatrix(); if(tab === 'boost') bfRender(); if(tab === 'all5') r5(); });
     last = tab; _st(tab, el); cl5();
-    [['all5', r5, 'all5'], ['dash27', rd27, 'dash27'], ['team27View', rt27, 'team27']].forEach(function(x){ var v = document.getElementById(x[0]), on = tab === x[2]; if(v) v.style.display = on ? 'block' : 'none'; if(on){ window.scrollTo(0, 0); x[1](); } });
+    [['all5', r5, 'all5'], ['dash27', rd27, 'dash27'], ['team27View', rt27, 'team27'], ['guide27', rg27, 'guide27']].forEach(function(x){ var v = document.getElementById(x[0]), on = tab === x[2]; if(v) v.style.display = on ? 'block' : 'none'; if(on){ window.scrollTo(0, 0); x[1](); } });
   };
   var _sl = setLang;
-  setLang = function(){ var r = _sl.apply(this, arguments); try{ yrUi(); if(last === 'all5') r5(); if(last === 'dash27') rd27(); if(last === 'team27') rt27(); }catch(e){} return r; };
+  setLang = function(){ var r = _sl.apply(this, arguments); try{ yrUi(); if(last === 'all5') r5(); if(last === 'dash27') rd27(); if(last === 'team27') rt27(); if(last === 'guide27') rg27(); }catch(e){} return r; };
   var _rp = nasRepaint;
   var _ta = trApply; trApply = function(){ _ta.apply(this, arguments); try{ if(last === 'all5') r5(); if(last === 'team27'){ var f = document.getElementById('team27View').firstChild; if(f && f.contentWindow.tcLang) f.contentWindow.tcLang(); } }catch(e){} };   // 번역이 도착하면 한눈에 보기도 다시
   nasRepaint = function(){ _rp.apply(this, arguments); if(last === 'all5') r5(); if(last === 'team27'){ var f = document.getElementById('team27View').firstChild; if(f && f.contentWindow.tcRefresh) f.contentWindow.tcRefresh(); } };
-  window.addEventListener('resize', function(){ if(last === 'all5' && W5 === 1) wire5(); if(last === 'dash27') rd27(); if(last === 'team27') rt27(); });
+  window.addEventListener('resize', function(){ if(last === 'all5' && W5 === 1) wire5(); if(last === 'dash27') rd27(); if(last === 'team27') rt27(); if(last === 'guide27') rg27(); });
   /* 관리자 화면 — 팀 신청 · 계기판 등급 · 2027 공개 범위 */
   renderAdminUsers = function(users){
     var ro = function(r){ return ['member', 'bod', 'admin'].map(function(x){ return '<option' + (x === r ? ' selected' : '') + '>' + x + '</option>'; }).join(''); };
