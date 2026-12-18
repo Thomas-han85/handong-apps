@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-7";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-8";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -810,6 +810,7 @@ body.yr27 #tableBody tr td:first-child{text-overflow:clip;padding-left:2px;paddi
 .f27 tr.go.lo td{background:#E6EAF0;color:#1A2433}.f27 tr.go.lo span{color:#5B6778}.f27 input.tl27{width:14px!important;height:14px;padding:0;display:inline-block;vertical-align:-2px;margin:0 6px 0 0;cursor:pointer}
 .tlw27{border-top:2px solid var(--border);padding:10px 12px 16px;background:#fff}.tlh27{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px}.tlh27.e{color:#5B6778;font-size:12px}.tlh27 button{font:inherit;font-size:11.5px;border:1px solid #C3CCDA;background:#fff;border-radius:6px;padding:2px 9px;cursor:pointer}
 @media print{.f27 .tl27,.tlh27.e{display:none}}
+.f27 .td{display:flex;gap:6px;align-items:baseline}.f27 .td .tx{flex:1;min-width:0}.f27 .td em{font-style:normal}.f27 .td u{text-decoration:none;font-size:11px;color:#5B6778;white-space:nowrap;font-variant-numeric:tabular-nums}.f27 .td.dn .tx{color:#16723A;font-style:italic;text-decoration:none}.f27 .td.dn u{color:#16723A}.f27 .td.od u{color:#B91C1C;font-weight:700}
 </style>
 </head>
 <body>
@@ -8175,6 +8176,8 @@ async function act27(id, v){
   if(!(await nasUpdateItem(d))){ restoreItem(d, sn); saveFailToast(); } saveData(); keep27(bfRender);
 }
 /* 부스팅 두 화면: 팀 카드처럼 화면 높이에 맞추고 칸마다 따로 스크롤 */
+/* 날짜는 「18 Dec」 — 베트남 직원들이 헷갈리지 않는 표기 (12/18 실장님) */
+function dM27(md){ var m = /(\d\d)\/(\d\d)$/.exec(String(md || '')); return m ? (+m[2]) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[1] - 1] : E27(md); }
 function today27(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function fit27(){ var sp = document.querySelector('#bfBody.wide27 .sp27'); if(!sp || window.innerWidth < 1100){ if(sp) sp.style.height = ''; return; } var y = window.scrollY; window.scrollTo(0, 0); sp.style.height = Math.max(380, window.innerHeight - sp.getBoundingClientRect().top - 10) + 'px'; if(y) window.scrollTo(0, y); }
 window.addEventListener('resize', fit27);
@@ -8193,7 +8196,7 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
     function kin(pid){ return rows.filter(function(x){ return x.pid === pid && x.lv === 'IN'; }); }
     function line(x){
       var dn = x.status === 'Done', dd = dn ? String(x.doneAt || '').slice(5) : String(x.period || '').split('~').pop().slice(5), hasD = /^\d\d\/\d\d$/.test(dd), od = !dn && hasD && parseDate(x.period, true) && parseDate(x.period, true) < today0;
-      return '<div class="td' + (dn ? ' dn' : od ? ' od' : '') + '">' + (dn ? '<i>✓ ' + L3('Done', '완료', 'Xong') + (dd ? ' ' + E27(dd) : '') + '</i>' : '☐') + ' <span class="tx">' + X27(x) + '</span> <span>' + E27(x.pic) + (!dn && hasD ? ' · ' + L3('due ', '기한 ', 'hạn ') + E27(dd) : '') + '</span></div>';
+      return '<div class="td' + (dn ? ' dn' : od ? ' od' : '') + '">' + (dn ? '<i>✓ ' + L3('Done', '완료', 'Xong') + '</i>' : '<em>☐</em>') + '<span class="tx">' + X27(x) + ' <span>' + E27(x.pic) + '</span></span>' + (hasD ? '<u>' + (dn ? '' : L3('due ', '기한 ', 'hạn ')) + dM27(dd) + '</u>' : '') + '</div>';
     }
     function cnt(a){ return a.length ? '<div class="tdc">' + L3('Initiatives ', '이니셔티브 ', 'Sáng kiến ') + '<b>' + a.filter(function(x){ return x.status === 'Done'; }).length + '/' + a.length + '</b> ' + L3('done', '완료', 'xong') + '</div>' : ''; }
     function srt(a){ return a.slice().sort(function(p, q){ return (p.status === 'Done') - (q.status === 'Done'); }); }
