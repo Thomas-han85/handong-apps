@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.17-20";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-1";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -8292,8 +8292,8 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
       var G27 = grp27(MYT27); e.innerHTML = '<div class="h"><span class="cr" onclick="fold27(\'all\')">' + (SH27.all ? '▸' : '▾') + '</span><b onclick="fold27(\'all\')" style="cursor:pointer">' + QTR27 + ' ' + L3('team card', '팀 카드', 'thẻ nhóm') + '</b>' + ts.map(function(x){ return '<button class="' + (x === MYT27 ? 'on' : '') + '" onclick="myt27(this.textContent)">' + E27(x) + '</button>'; }).join('') + '<span style="flex:1"></span>' + (SH27.all ? '<span class="cn">O ' + G27.filter(function(g){ return g.o; }).length + ' · KR ' + tks27(MYT27).length + '</span>' : '<button onclick="foldAll27(1)">' + L3('Collapse all', '모두 접기', 'Thu gọn') + '</button>') + '<button onclick="foldAll27(0)">' + L3('Expand all', '모두 펼치기', 'Mở hết') + '</button></div>'
         + (SH27.all ? '' : G27.map(function(g, gi){ return (g.o && g.o.label && (g.k.length || g.o.team === MYT27) ? '<div class="o" onclick="fold27(\'O' + g.o.id + '\')"><span class="cr">' + (SH27['O' + g.o.id] ? '▸' : '▾') + '</span><b>O' + (gi + 1) + '</b> <span class="ot">' + X27(g.o) + '</span>' + ((g.o.co || []).length ? ' <small>' + E27([g.o.team].concat(g.o.co).join(' + ')) + '</small>' : '') + '<span class="cn">KR ' + g.k.length + '</span></div>' : '') + (g.o && SH27['O' + g.o.id] ? [] : g.k).map(function(k){
           var n = kids27(k.id).filter(function(d){ return me(d.pic) && d.status !== 'Done'; }).length, on = inPb27(k, p);
-          return '<div class="r ' + (k.kty || 'Q') + (me(k.pic) ? ' me' : '') + '" title="' + L3('Click to open it as a project below', '누르면 아래 프로젝트 카드로 갑니다', 'Bấm để mở thành dự án bên dưới') + '" onclick="proj27(' + k.id + ')">' + cmt27(k.cmt) + '<span class="x">' + (k.kty === 'Y' ? '[' + L3('Annual', '연간', 'Năm') + '] ' : '') + X27(k) + '</span>' + (n ? '<span class="n">' + L3('My initiatives ', '내 이니셔티브 ', 'Sáng kiến của tôi ') + n + '</span>' : '') + '<b class="v">' + E27(tv27(k.tv)) + '</b>'
-            + (on ? '<button class="on">' + L3('In projects', '프로젝트에 있음', 'Đã có') + '</button>' + (own && mypb27().indexOf(k.id) >= 0 ? '<button title="' + L3('Remove the card (initiatives stay)', '카드만 내립니다 (이니셔티브는 남습니다)', 'Bỏ thẻ (giữ sáng kiến)') + '" onclick="event.stopPropagation();unproj27(' + k.id + ')">✕</button>' : '') : '<button>' + L3('To projects ↓', '프로젝트로 ↓', 'Vào dự án ↓') + '</button>') + '</div>';
+          return '<div class="r ' + (k.kty || 'Q') + (me(k.pic) ? ' me' : '') + '">' + cmt27(k.cmt) + '<span class="x">' + (k.kty === 'Y' ? '[' + L3('Annual', '연간', 'Năm') + '] ' : '') + X27(k) + '</span>' + (n ? '<span class="n">' + L3('My initiatives ', '내 이니셔티브 ', 'Sáng kiến của tôi ') + n + '</span>' : '') + '<b class="v">' + E27(tv27(k.tv)) + '</b>'
+            + (on ? '<button class="on" onclick="proj27(' + k.id + ')">' + L3('In projects', '프로젝트에 있음', 'Đã có') + '</button>' + (own && mypb27().indexOf(k.id) >= 0 ? '<button title="' + L3('Remove the card (initiatives stay)', '카드만 내립니다 (이니셔티브는 남습니다)', 'Bỏ thẻ (giữ sáng kiến)') + '" onclick="event.stopPropagation();unproj27(' + k.id + ')">✕</button>' : '') : '<button onclick="proj27(' + k.id + ')">' + L3('To projects ↓', '프로젝트로 ↓', 'Vào dự án ↓') + '</button>') + '</div>';
         }).join(''); }).join('') || '<div class="r"><span class="x">' + L3('This team has no KR yet.', '이 팀은 아직 KR 을 적지 않았습니다.', 'Nhóm chưa có KR.') + '</span></div>');
       el.insertBefore(e, el.firstChild);
     }
