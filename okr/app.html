@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-9";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-10";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -8244,7 +8244,7 @@ function go27(tm){ var s = document.getElementById('bfTeam'); if(![].some.call(s
   bfOpen = async function(){ if(is27() && !BF._s27){ BF._s27 = 1; BF.scope = 'team'; document.getElementById('bfScopeC').className = ''; document.getElementById('bfScopeT').className = 'on'; document.getElementById('bfTeam').style.display = ''; } await _o.apply(this, arguments); };
   var _b = bfRender;
   bfRender = function(){
-    if(is27()) BF.insAll = true;      // 2027 은 이니셔티브를 접지 않는다 — 끝난 것이 잘려 안 보였다
+    if(is27()){ BF.insAll = true; if(I18N.en && !I18N.en.bfTeamSuffix){ I18N.en.bfTeamSuffix = ' team'; if(I18N.vi && !I18N.vi.bfTeamSuffix) I18N.vi.bfTeamSuffix = ' (nhóm)'; } }      // 2027 은 이니셔티브를 접지 않는다 — 끝난 것이 잘려 안 보였다
     _b.apply(this, arguments); var b = document.getElementById('bfBody'); if(b) b.classList.remove('wide27'); if(!is27() || BF.scope !== 'team') return; if(!b) return;
     /* 두 화면: 왼쪽 = 그 팀의 달성 사항(O → KR 표), 오른쪽 = 피드백·요청·경영자 피드백·저장 (12/18 실장님) */
     var cd = b.querySelector('.bf-card');
@@ -8343,7 +8343,7 @@ async function att27(id, to){      // KR 밖 프로젝트를 팀 KR 에 붙인�
     _m.apply(this, arguments); var el = document.getElementById('matrixContent'), p = whoPic(); if(!el || !p) return;
     if(!is27()){ carryUi(el); return; }
     function me(x){ return pbHas(x, p); }
-    var cap = el.querySelector('#todayBox .cap') || el.querySelector('.cap'), pw = el.querySelector('.pb-wrap'); if(cap && pw && (cap.compareDocumentPosition(pw) & 4)) pw.parentNode.insertBefore(cap, pw.nextSibling);      // 입력줄은 프로젝트 아래, 할 일 목록 바로 위 (12/18)
+    var cap = el.querySelector('#todayBox'), pw = el.querySelector('.pb-wrap'); if(cap && pw && (cap.compareDocumentPosition(pw) & 4)) pw.parentNode.insertBefore(cap, pw.nextSibling);      // 입력줄은 프로젝트 아래, 할 일 목록 바로 위 (12/18)
     var ph = document.getElementById('todayIn'), pq = document.getElementById('pbQ'); if(pq) pq.placeholder = '🔍 ' + L3('Search projects & initiatives', '프로젝트·이니셔티브 검색', 'Tìm dự án & sáng kiến');
     dates27(el);
     el.querySelectorAll('.pb-meta > .pb-idle').forEach(function(x){ if(/^(no to-dos|할 일 없음|chưa có việc)$/.test(x.textContent)) x.textContent = L3('no initiatives', '이니셔티브 없음', 'chưa có sáng kiến'); });
