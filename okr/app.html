@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-6";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-7";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -7336,7 +7336,8 @@ function bfRender(){
   BF.delta = bfMakeDelta();
   if(BF._lastKey !== key){ BF.insAll = false; BF._lastKey = key; }
   var saved = !!(card && card.snapshot && card.snapshot.length);
-  BF.frozen = saved && !BF._forceLive;
+  BF.frozen = saved && !BF._forceLive && !(is27() && BF.scope === 'team' && bfIsDate(BF.pkey) && BF.pkey >= today27());
+  if(is27() && saved && !BF.frozen) (card.snapshot || []).forEach(function(r){ var k = BF.pkey + '|' + r.id; if(r.memo && MEMO27[k] === undefined) MEMO27[k] = r.memo; });
   BF.rows = BF.frozen ? card.snapshot : bfPick();
 
   var rows = BF.rows, title, sub;
@@ -8174,6 +8175,7 @@ async function act27(id, v){
   if(!(await nasUpdateItem(d))){ restoreItem(d, sn); saveFailToast(); } saveData(); keep27(bfRender);
 }
 /* 부스팅 두 화면: 팀 카드처럼 화면 높이에 맞추고 칸마다 따로 스크롤 */
+function today27(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function fit27(){ var sp = document.querySelector('#bfBody.wide27 .sp27'); if(!sp || window.innerWidth < 1100){ if(sp) sp.style.height = ''; return; } var y = window.scrollY; window.scrollTo(0, 0); sp.style.height = Math.max(380, window.innerHeight - sp.getBoundingClientRect().top - 10) + 'px'; if(y) window.scrollTo(0, y); }
 window.addEventListener('resize', fit27);
 function bfTl27(id, on){ if(on) _pbSel[id] = 1; else delete _pbSel[id]; keep27(bfRender); setTimeout(function(){ var l = document.querySelector('.sp27 .spL'), w = document.querySelector('.tlw27'); if(on && l && w) l.scrollTop = Math.max(0, w.offsetTop - 60); }, 80); }
