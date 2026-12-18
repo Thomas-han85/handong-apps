@@ -683,7 +683,7 @@ tr.dragging{opacity:.35}
   .mt-actions,.mt-rev-actions,.mt-done-actions{display:flex!important}
 }
 </style>
-<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-11";</script>
+<script>/* HANDONG_OKR_APP */ var APP_VERSION = "2026.12.18-12";</script>
 <style id="y27css">
 
 .v27seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
@@ -8716,6 +8716,7 @@ html.emb .top{display:none}html.emb .bar{top:0}html.emb .wrap{height:calc(100vh 
 .kr .ak1{background:var(--navy);color:#fff;border-color:var(--navy)}.kr .ao1{background:var(--gold);color:var(--navy);border-color:var(--gold);margin-left:3px}
 .n .kb{cursor:pointer}.n .kb:hover{outline:2px solid var(--gold)}.ro9 .n .kb{pointer-events:none}
 .trh{margin:3px 0 0 20px;font-size:11.5px;color:#1B3F8F}.trh.o{margin:0;padding:5px 12px 0;font-weight:600}
+input[data-tr]{color:#1B3F8F}.obh input[data-tr]{color:#CFE3FF}
 </style><script>if(window.self!==window.top)document.documentElement.className='emb'<\/script></head><body>
 <div class="top"><span class="brand">HANDONG</span><div class="nav"><span style="cursor:pointer" onclick="location.href=encodeURI('13_2027 OKR 통합 시연판.html')">OKR List</span><span class="on">Team Card</span><span style="cursor:pointer" onclick="location.href=encodeURI('13_2027 OKR 통합 시연판.html')">My Tasks</span></div><span class="draft">시안 · 저장은 이 브라우저에만</span></div>
 <div class="bar">
@@ -8769,7 +8770,12 @@ function typing(){var e=document.activeElement; return !!(e&&/^(INPUT|TEXTAREA)$
 function tcRefresh(){ lang9(); if(BUSY||Object.keys(DIRTY).length||typing()||document.getElementById('pk')) return; DB={};BASE={};reco();renderT() }
 window.tcSave=tcSave; window.tcRefresh=tcRefresh;
 /* 번역이 도착하면: 왼쪽 전사 OKR 과 입력칸 아래 번역 줄만 다시 (쓰던 글은 그대로) */
-window.tcLang=function(){ reco(); renderCo(); [].forEach.call(document.querySelectorAll('.trh'),function(e){var v=B.tl(e.dataset.s); e.textContent=v; e.style.display=(v&&v!==e.dataset.s)?'':'none'}); lang9() };
+window.tcLang=function(){ reco(); renderCo(); [].forEach.call(document.querySelectorAll('input[data-s]'),function(e){ if(e===document.activeElement) return; var x=sh(e.dataset.s,e.dataset.v); e.value=x; if(x!==e.dataset.s)e.setAttribute('data-tr','1');else e.removeAttribute('data-tr') }); [].forEach.call(document.querySelectorAll('.trh'),function(e){var v=B.tl(e.dataset.s); e.textContent=v; e.style.display=(v&&v!==e.dataset.s)?'':'none'}); lang9() };
+/* 입력칸에는 보는 언어의 번역문을 보여 주고, 고치려고 누르면 원문으로 바꾼다 — 번역문이 원문을 덮어쓰지 않게 */
+function sh(s,v){s=String(s||''); var x=v?B.tv(s):B.tl(s); return x||s}
+function ta(s,v){var x=sh(s,v); return ' value="'+esc(x)+'" data-s="'+esc(s)+'"'+(v?' data-v="1"':'')+(x!==String(s||'')?' data-tr="1"':'')+' onfocus="fo(this)" onblur="bl(this)"'}
+function fo(e){ if(e.dataset.tr){ e.value=e.dataset.s; e.removeAttribute('data-tr') } }
+function bl(e){ e.dataset.s=e.value; var x=sh(e.value,e.dataset.v); if(x!==e.value){ e.value=x; e.setAttribute('data-tr','1') } }
 function trh(s,c){var v=B.tl(s); return '<div class="trh '+(c||'')+'" data-raw data-s="'+esc(s)+'"'+(v&&v!==s?'':' style="display:none"')+'>'+esc(v)+'</div>'}
 var _ft; function flash(m){var e=document.getElementById('fl'); if(!e){e=document.createElement('div');e.id='fl';document.body.appendChild(e)} e.textContent=/^O\d/.test(m)?m.slice(0,2)+LX(m.slice(2)):LX(m); e.className='on'; clearTimeout(_ft); _ft=setTimeout(function(){e.className=''},3600)}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -8823,9 +8829,9 @@ function renderT(){
  function one(k){ var i=s.krs.indexOf(k), n=s.inis.filter(function(x){return x.kid===k.id}).length;
   var links=(k.links||[]).map(function(l){return '<span class="chip" title="눌러서 연결 빼기" onclick="unlink('+i+',\''+l+'\')">'+l+'</span>'}).join('');
   return '<div class="tkr '+(k.y||'Q')+'" data-k="'+k.id+'" draggable="true" ondragstart="drag(event,\''+k.id+'\')" ondragover="over(event,this)" ondragleave="this.classList.remove(\'drop\')" ondrop="dropK(event,this,'+i+',\''+k.oid+'\')">'
-   +'<div class="r1"><span class="grip" title="끌어서 다른 오브젝티브로 옮기기">⠿</span><span class="n">'+lab(k)+'</span><input class="kin" value="'+esc(k.t)+'" placeholder="결과로 쓰기 (예: 물량 기반 검토 현장 0 → 3곳)" oninput="S().krs['+i+'].t=this.value;save()"><span class="del" title="이 KR 지우기" onclick="delKR('+i+')">✕</span></div>'+trh(k.t)
+   +'<div class="r1"><span class="grip" title="끌어서 다른 오브젝티브로 옮기기">⠿</span><span class="n">'+lab(k)+'</span><input class="kin"'+ta(k.t)+' placeholder="결과로 쓰기 (예: 물량 기반 검토 현장 0 → 3곳)" oninput="S().krs['+i+'].t=this.value;save()"><span class="del" title="이 KR 지우기" onclick="delKR('+i+')">✕</span></div>'
    +'<div class="r2"><span class="tog" onclick="tog('+i+')"><span class="c'+(k.c==='C'?' on':'')+'">확약</span><span class="s'+(k.c==='S'?' on':'')+'">도전</span></span>'
-   +'<label>목표 <input class="'+(k.v?'':'mt')+'" style="width:84px" value="'+esc(k.v)+'" oninput="S().krs['+i+'].v=this.value;save()" placeholder="예: 3곳"></label>'
+   +'<label>목표 <input class="'+(k.v?'':'mt')+'" style="width:84px" '+ta(k.v,1)+' oninput="S().krs['+i+'].v=this.value;save()" placeholder="예: 3곳"></label>'
    +'<label>책임자 <input class="'+(k.p?'':'mt')+'" style="width:100px" list="mlist" value="'+esc(k.p)+'" oninput="S().krs['+i+'].p=this.value;save()" placeholder="1명"></label>'
    +'<span class="links">'+links+'<select class="ls" title="전사 KR 연결" onchange="if(this.value){link('+i+',this.value)}"><option value="">+ 연결</option>'+Object.keys(KR).map(function(c){return '<option data-raw value="'+c+'">'+c+' '+esc(B.tl(KR[c].t).slice(0,30))+'</option>'}).join('')+'</select></span>'
    +(own()+s.objs.length>1&&s.objs.length>1?'<select class="mv" title="다른 오브젝티브로 옮기기" onchange="if(this.value) moveK(\''+k.id+'\',this.value)"><option value="">옮기기</option>'+s.objs.map(function(o,j){return o.id===k.oid?'':'<option data-raw value="'+o.id+'">→ O'+(j+1)+' '+esc(B.tl(o.t).slice(0,24))+'</option>'}).join('')+'</select>':'')
@@ -8833,8 +8839,8 @@ function renderT(){
  document.getElementById('objs').innerHTML=s.objs.map(function(o,j){
   var ks=s.krs.filter(function(k){return k.oid===o.id}), y=ks.filter(function(k){return (k.y||'Q')==='Y'}), z=ks.filter(function(k){return (k.y||'Q')==='Q'}), ot=B.others(curTeam(),o.id,q), sh=SHUT[o.id];
   return '<section class="obj'+(o.id===CUR?' cur':'')+(o.own?'':' ext')+'" data-o="'+o.id+'" onmousedown="setCur(\''+o.id+'\')" ondragover="over(event,this)" ondragleave="this.classList.remove(\'drop\')" ondrop="dropO(event,this,\''+o.id+'\')">'
-   +'<div class="obh"><span class="car" onclick="SHUT[\''+o.id+'\']=!SHUT[\''+o.id+'\'];renderT()">'+(sh?'▸':'▾')+'</span><span class="lvb">O'+(j+1)+'</span><input class="oin"'+(o.own?'':' data-ext')+' value="'+esc(o.t)+'" placeholder="한 문장으로, 방향만. 숫자는 아래 KR 에 (예: AI로 적산이 빠르고 정확해진다)" oninput="S().objs['+j+'].t=this.value;save()"><span class="kc">KR '+(ks.length+ot.length)+'</span>'+(o.own&&s.objs.length>1?'<span class="mini low" title="이 오브젝티브를 다른 오브젝티브 밑의 KR 로 되돌립니다" onclick="lowPick(\''+o.id+'\',this)">KR로 ↓</span>':'')+(o.own?'<span class="del" title="이 오브젝티브 지우기" onclick="delObj(\''+o.id+'\')">✕</span>':'')+'</div>'
-   +trh(o.t,'o')+'<div class="cot">'+(o.own?(o.co.length?'공동: '+o.co.map(function(x){return '<b data-raw>'+esc(x)+'</b>'}).join(' '):'')+' <span class="mini" onclick="pickCo(\''+o.id+'\',this)">+ 공동 팀</span>'+((o.links||[]).length?' &nbsp;전사 KR '+o.links.map(function(l){return '<span class="chip" title="눌러서 연결 빼기" onclick="unlinkO(\''+o.id+'\',\''+l+'\')">'+l+'</span>'}).join(' '):''):'<b data-raw>'+esc(o.by)+'</b> <span>팀이 주관하는 공동 오브젝티브입니다. 우리 팀이 맡을 KR 만 적으면 됩니다.</span>')+'</div>'
+   +'<div class="obh"><span class="car" onclick="SHUT[\''+o.id+'\']=!SHUT[\''+o.id+'\'];renderT()">'+(sh?'▸':'▾')+'</span><span class="lvb">O'+(j+1)+'</span><input class="oin"'+(o.own?'':' data-ext')+ta(o.t)+' placeholder="한 문장으로, 방향만. 숫자는 아래 KR 에 (예: AI로 적산이 빠르고 정확해진다)" oninput="S().objs['+j+'].t=this.value;save()"><span class="kc">KR '+(ks.length+ot.length)+'</span>'+(o.own&&s.objs.length>1?'<span class="mini low" title="이 오브젝티브를 다른 오브젝티브 밑의 KR 로 되돌립니다" onclick="lowPick(\''+o.id+'\',this)">KR로 ↓</span>':'')+(o.own?'<span class="del" title="이 오브젝티브 지우기" onclick="delObj(\''+o.id+'\')">✕</span>':'')+'</div>'
+   +'<div class="cot">'+(o.own?(o.co.length?'공동: '+o.co.map(function(x){return '<b data-raw>'+esc(x)+'</b>'}).join(' '):'')+' <span class="mini" onclick="pickCo(\''+o.id+'\',this)">+ 공동 팀</span>'+((o.links||[]).length?' &nbsp;전사 KR '+o.links.map(function(l){return '<span class="chip" title="눌러서 연결 빼기" onclick="unlinkO(\''+o.id+'\',\''+l+'\')">'+l+'</span>'}).join(' '):''):'<b data-raw>'+esc(o.by)+'</b> <span>팀이 주관하는 공동 오브젝티브입니다. 우리 팀이 맡을 KR 만 적으면 됩니다.</span>')+'</div>'
    +(sh?'':y.map(one).join('')+z.map(one).join('')+(ks.length?'':'<div class="emp">아직 KR 이 없습니다. 왼쪽 전사 KR 을 누르거나 아래에서 직접 추가하세요.</div>')
     +(ot.length?'<div class="oth">'+ot.map(function(k){return '<div><b data-raw>'+esc(k.team)+'</b><span data-raw>'+esc(B.tl(k.label))+'</span><em data-raw>'+esc(B.tv(k.tv)||'')+'</em></div>'}).join('')+'</div>':'')
     +'<div class="ak"><button class="btn" onclick="addKR(\'Y\',\''+o.id+'\')">+ 연간 KR</button><button class="btn" onclick="addKR(\'Q\',\''+o.id+'\')">+ '+q.slice(-1)+'분기 KR</button></div>')+'</section>' }).join('');
